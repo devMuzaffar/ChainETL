@@ -1,0 +1,68 @@
+<!-- Sidebar Header -->
+<hlm-sidebar-header>
+  <ul hlmSidebarMenu>
+    <li hlmSidebarMenuItem>
+      <a hlmSidebarMenuButton routerLink="/overview" size="lg" tooltip="ChainETL">
+        <div
+          class="bg-brand-accent text-brand-accent-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold">
+          CE
+        </div>
+        <div class="grid flex-1 text-left text-sm leading-tight">
+          <span class="text-sidebar-primary truncate font-semibold">ChainETL</span>
+          <span class="text-sidebar-foreground truncate text-xs">eDiscovery Workspace</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+</hlm-sidebar-header>
+
+<hlm-sidebar-separator></hlm-sidebar-separator>
+
+<!-- Sidebar Content -->
+<hlm-sidebar-content>
+  @for (group of navGroups; track group.label) {
+  <div hlmSidebarGroup>
+    <div hlmSidebarGroupLabel>{{ group.label }}</div>
+    <div hlmSidebarGroupContent>
+      <ul hlmSidebarMenu>
+        @for (item of group.items; track item.route) {
+        <li hlmSidebarMenuItem>
+          <a hlmSidebarMenuButton [routerLink]="item.route" routerLinkActive #rla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: item.route === '/' }" [isActive]="rla.isActive" [tooltip]="item.label">
+            <ng-icon [name]="item.icon" />
+            <span>{{ item.label }}</span>
+          </a>
+          @if (item.badge) {
+          <div hlmSidebarMenuBadge>{{ item.badge }}</div>
+          }
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+  }
+</hlm-sidebar-content>
+
+<hlm-sidebar-separator></hlm-sidebar-separator>
+
+<!-- Sidebar Footer -->
+<hlm-sidebar-footer>
+  <ul hlmSidebarMenu>
+    <li hlmSidebarMenuItem>
+      <button hlmSidebarMenuButton size="lg" type="button" tooltip="Sign out" (click)="onLogout()">
+        <div
+          class="bg-sidebar-accent text-sidebar-accent-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold">
+          {{ userInitials() }}
+        </div>
+        <div class="grid flex-1 text-left text-xs leading-tight">
+          <span class="text-sidebar-primary truncate font-medium">{{ userEmail() }}</span>
+          <span class="text-sidebar-foreground truncate">Sign out</span>
+        </div>
+        <ng-icon name="lucideLogOut" class="ml-auto" />
+      </button>
+    </li>
+  </ul>
+</hlm-sidebar-footer>
+
+<!-- Rail -->
+<button hlmSidebarRail></button>

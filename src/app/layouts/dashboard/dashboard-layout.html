@@ -1,0 +1,28 @@
+<div hlmSidebarWrapper class="h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <hlm-sidebar collapsible="icon">
+    <app-sidebar />
+  </hlm-sidebar>
+
+  <!-- Main Content -->
+  <main hlmSidebarInset class="h-screen min-h-0 overflow-hidden">
+    <!-- Header -->
+    <app-header />
+
+    <!-- Body -->
+    <!-- Scroll container: page grid + footer live here so the footer scrolls away -->
+    <div class="flex min-h-0 flex-1 flex-col overflow-auto">
+      <!-- Route Content -->
+      <div
+        class="grid flex-1 shrink-0 grid-cols-12 content-start gap-4 p-4 [&>*:not(router-outlet)]:contents [&>router-outlet]:hidden [:where(&)>*>*]:col-span-12">
+        <router-outlet />
+      </div>
+
+      <!-- Footer -->
+      <!-- mt-auto pins it to the bottom on short pages, flows after content on tall ones -->
+      <footer class="border-border mt-auto h-12 shrink-0 border-t p-4">
+        <p class="text-muted-foreground text-xs">&copy; {{ year }} ChainETL. All rights reserved.</p>
+      </footer>
+    </div>
+  </main>
+</div>
