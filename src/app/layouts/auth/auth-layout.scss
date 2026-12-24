@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--sidebar);
+}
+
+.auth-veil {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: var(--sidebar);
+}
+
+:host ::ng-deep .auth-veil .om-dark-veil {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+}
+
+:host ::ng-deep .auth-veil .darkveil-canvas {
+  filter: saturate(0.45) brightness(0.68);
+  opacity: 0.9;
+}
+
+/* Upstream component styles `.content-inside` while rendering `.content`. */
+:host ::ng-deep .auth-veil .content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .auth-veil .darkveil-canvas {
+    display: none;
+  }
+}

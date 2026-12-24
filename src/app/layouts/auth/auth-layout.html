@@ -1,0 +1,95 @@
+<om-dark-veil
+  class="auth-veil"
+  [hueShift]="60"
+  [noiseIntensity]="0.03"
+  [scanlineIntensity]="0"
+  [scanlineFrequency]="0"
+  [warpAmount]="0.12"
+  [speed]="0.35"
+  [resolutionScale]="1">
+  <!-- Theme Tint Scrim -->
+  <div
+    class="from-sidebar/80 via-sidebar/50 to-brand-accent/20 pointer-events-none fixed inset-0 bg-linear-to-tr">
+  </div>
+
+  <!-- Shell Container -->
+  <div class="relative z-10 flex min-h-screen w-full flex-col">
+    <!-- Top Brand Bar -->
+    <header
+      class="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
+      <div class="flex items-center gap-2.5">
+        <div
+          class="border-brand-accent/50 bg-brand-accent/20 text-sidebar-primary flex size-8 items-center justify-center rounded-md border text-xs font-semibold">
+          CE
+        </div>
+        <span class="text-sidebar-primary text-sm font-semibold tracking-tight">ChainETL</span>
+      </div>
+      <span class="text-sidebar-foreground hidden text-xs sm:inline">
+        eDiscovery processing workspace
+      </span>
+    </header>
+
+    <!-- Main Stage -->
+    <main
+      class="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 py-8 sm:px-10">
+      <div
+        class="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
+        <!-- Routed Auth Form -->
+        <section class="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
+          <router-outlet />
+        </section>
+
+        <!-- Workflow Overview -->
+        <section class="hidden max-w-lg space-y-8 lg:block lg:justify-self-end">
+          <div class="space-y-4">
+            <h1 class="text-sidebar-primary text-5xl leading-[1.08] font-semibold tracking-tight">
+              Evidence processing, built for clarity.
+            </h1>
+            <p class="text-sidebar-foreground max-w-md text-base leading-relaxed">
+              Move raw files, threads, and structured construction records from ingestion through
+              review-ready extraction.
+            </p>
+          </div>
+
+          <!-- Pipeline Sequence -->
+          <ol class="border-sidebar-border/80 space-y-5 border-l pl-5">
+            <li class="space-y-1">
+              <div class="flex items-baseline gap-2.5">
+                <span class="text-brand-accent text-xs font-medium tabular-nums">01</span>
+                <span class="text-sidebar-primary text-sm font-medium">Ingest and validate</span>
+              </div>
+              <p class="text-sidebar-foreground pl-6 text-xs leading-relaxed">
+                Checksum checks, metadata validation, duplicate flags, and visible exceptions.
+              </p>
+            </li>
+            <li class="space-y-1">
+              <div class="flex items-baseline gap-2.5">
+                <span class="text-brand-accent text-xs font-medium tabular-nums">02</span>
+                <span class="text-sidebar-primary text-sm font-medium">Assess and inspect</span>
+              </div>
+              <p class="text-sidebar-foreground pl-6 text-xs leading-relaxed">
+                Search conversations, review participants, and inspect parent-child preserved data.
+              </p>
+            </li>
+            <li class="space-y-1">
+              <div class="flex items-baseline gap-2.5">
+                <span class="text-brand-accent text-xs font-medium tabular-nums">03</span>
+                <span class="text-sidebar-primary text-sm font-medium">Extract and log</span>
+              </div>
+              <p class="text-sidebar-foreground pl-6 text-xs leading-relaxed">
+                Configure RSMF, PDF, or .dat output subsets with a chronological activity log.
+              </p>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer
+      class="text-sidebar-foreground mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 text-xs sm:px-10">
+      <span>&copy; {{ year }} ChainETL</span>
+      <span>Independent portfolio demonstration</span>
+    </footer>
+  </div>
+</om-dark-veil>

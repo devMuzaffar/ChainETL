@@ -1,0 +1,50 @@
+<!-- Sign-in Panel -->
+<hlm-card class="border-sidebar-border gap-0 rounded-2xl border pt-0 shadow-2xl ring-0 [--card-spacing:--spacing(7)]">
+
+  <hlm-card-header class="rounded-t-2xl pt-7">
+    <h2 hlmCardTitle class="text-2xl font-semibold tracking-tight">Welcome back</h2>
+    <p hlmCardDescription class="leading-relaxed">
+      Sign in to continue to the ChainETL demo workspace.
+    </p>
+  </hlm-card-header>
+
+  <div hlmCardContent class="pt-6 pb-7">
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
+      <!-- Email Field -->
+      <div class="space-y-1.5">
+        <label hlmLabel for="login-email" class="text-xs">Work email</label>
+        <input hlmInput id="login-email" type="email" formControlName="email" autocomplete="email"
+          placeholder="analyst@example.com" class="bg-background/70 focus-visible:bg-card h-11 px-3.5" />
+      </div>
+
+      <!-- Password Field -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label hlmLabel for="login-password" class="text-xs">Password</label>
+          <button hlmBtn type="button" variant="ghost" size="xs"
+            class="text-muted-foreground hover:text-foreground h-auto cursor-pointer px-1 py-0.5 text-xs font-medium"
+            (click)="togglePasswordVisibility()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword()">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        <input hlmInput id="login-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+          autocomplete="current-password" placeholder="Enter password"
+          class="bg-background/70 focus-visible:bg-card h-11 px-3.5" />
+      </div>
+
+      <!-- Submit -->
+      <button hlmBtn type="submit" size="lg" class="mt-2 h-11 w-full cursor-pointer">
+        Sign in to workspace
+      </button>
+    </form>
+  </div>
+
+  <!-- Demo Footer -->
+  <hlm-card-footer class="bg-secondary border-border rounded-b-2xl py-3.5">
+    <p class="text-muted-foreground text-xs leading-relaxed">
+      Simulated local session only. Validation is currently disabled for testing.
+    </p>
+  </hlm-card-footer>
+</hlm-card>

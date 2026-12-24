@@ -1,0 +1,400 @@
+# ChainETL — Project Context
+
+## 1. Project Overview
+
+**ChainETL** is an independent portfolio project: an eDiscovery data ingestion, processing, validation, and extraction platform inspired by the product category and workflows demonstrated by ModernETL.
+
+It is designed for eDiscovery providers, litigation support teams, legal operations teams, and corporate legal departments that need to process large volumes of electronically stored information (ESI) from multiple sources.
+
+ChainETL simulates how raw digital evidence moves through an organized processing pipeline and becomes searchable, filtered, validated, and ready for review in downstream legal review platforms.
+
+**Important:** ChainETL is an independent demonstration project. It is not affiliated with Bit Development, Sandline Global, or ModernETL. Do not represent it as a production-grade eDiscovery engine or claim integrations and security guarantees that have not been implemented.
+
+## 2. Problem ChainETL Solves
+
+Legal investigations and litigation can involve data from many different sources:
+
+- WhatsApp and other messaging platforms.
+- Microsoft Teams and Slack.
+- Email and collaboration platforms.
+- Google Drive and cloud storage.
+- Mobile forensic extractions.
+- Construction platforms such as Procore and Primavera.
+- Other enterprise applications and structured data sources.
+
+Each source can contain different file types, metadata structures, message formats, attachments, and relationships.
+
+Before legal teams can review this evidence, it needs to be collected, extracted, validated, normalized, filtered, and organized.
+
+ChainETL represents this workflow through a unified processing interface.
+
+It is **not a conventional ETL/BI platform** focused on transferring database records into a data warehouse. Its focus is eDiscovery evidence processing and preparation for legal review.
+
+## 3. Core Processing Workflow
+
+The application should represent the following high-level pipeline:
+
+1. **Source Management:** Select and configure data sources.
+2. **Ingestion:** Import collected evidence or create an ingestion job.
+3. **Validation:** Validate files, checksums, metadata, and data integrity.
+4. **Processing:** Extract content, normalize metadata, identify duplicates, and organize relationships.
+5. **Early Case Assessment (ECA):** Browse, search, filter, and tag processed evidence.
+6. **Extraction:** Select a subset of relevant evidence and configure export settings.
+7. **Export:** Generate review-ready output, such as RSMF or `.dat` overlays.
+8. **Audit:** Record relevant user actions and processing events.
+
+The original evidence should remain distinguishable from processed derivatives. Preserve relationships between original files, extracted content, and generated outputs wherever the simulated workflow supports them.
+
+## 4. Main Application Modules
+
+### A. Dashboard
+
+Central overview of processing operations.
+
+Include:
+- Total ingestion jobs.
+- Completed, processing, failed, and queued jobs.
+- Total documents, conversations, and messages processed.
+- Storage or processed data volume.
+- Recent processing activity.
+- Recent extractions.
+- Processing status overview.
+
+### B. Source Management
+
+Manage available data sources.
+
+Include:
+- Supported source categories.
+- Source name and type.
+- Connection status.
+- Configuration details.
+- Connection testing (simulated initially).
+- Last synchronization or collection date.
+
+Use sample connectors such as WhatsApp, Slack, Microsoft Teams, Google Drive, iCloud, and mobile forensic data.
+
+Do not claim real integrations. Simulate their configuration and connection states unless actual integrations are implemented later.
+
+### C. Ingestion Jobs
+
+Represent evidence ingestion and processing jobs.
+
+Include:
+- Job creation.
+- Source selection.
+- Matter or case association.
+- Job status.
+- Imported file or record counts.
+- Processing progress.
+- Creation date and completion date.
+- Error details.
+- Retry or cancel actions where appropriate.
+
+Use realistic job states:
+- Pending
+- Queued
+- Processing
+- Completed
+- Failed
+- Cancelled
+
+### D. ECA Review — Discovery Portal
+
+This is one of the application's main modules.
+
+ECA means **Early Case Assessment**. It allows legal teams to inspect processed evidence and narrow down relevant material before exporting it to a dedicated review platform.
+
+Include:
+- Processed evidence browser.
+- Conversation and document lists.
+- Participant information.
+- Custodian information.
+- Message counts.
+- Attachment counts.
+- Date ranges.
+- Search and filtering.
+- Tagging and categorization.
+- Selection of relevant records.
+- Filtered subset creation.
+
+For messaging data, support views that make conversations, participants, messages, and associated attachments understandable.
+
+### E. Extraction Management
+
+Allow users to create an extraction from a filtered ECA subset.
+
+The extraction form should include:
+
+**Extraction details**
+- Subset name.
+- Optional description.
+- Associated matter or job.
+
+**Export formats**
+- RSMF — Relativity Short Message Format.
+- PDF — readable document output for the demonstration.
+- `.dat` overlay — metadata and work-product transfer for downstream review platforms.
+
+Do not assume every export format is supported by the real processing engine. Treat formats as configurable prototype capabilities.
+
+**Conversation grouping**
+- Day conversation.
+- Weekly conversation.
+- Full conversation.
+- Single messages.
+- Custom date range.
+
+**Attachment settings**
+- Any attachments.
+- With attachments.
+- Without attachments.
+- Exclude zero-byte attachments.
+
+**Extraction summary**
+- Number of conversations.
+- Number of messages.
+- Number of attachments.
+- Estimated output size.
+- Selected export formats.
+
+Include extraction history and status.
+
+### F. Processing and Validation
+
+Represent important evidence-processing operations.
+
+Include:
+- File integrity checks.
+- Checksum validation.
+- File-hash deduplication.
+- Body-hash deduplication.
+- Metadata extraction and normalization.
+- File extraction.
+- Duplicate reporting.
+- Processing exceptions and errors.
+
+Keep near-duplicate detection out of the default implemented feature set unless explicitly requested. It is a separate, more advanced capability.
+
+### G. Tag Library
+
+Manage tags used during ECA review.
+
+Include:
+- Create, edit, and delete tags.
+- Tag names and descriptions.
+- Tag categories.
+- Tag colors.
+- Evidence-to-tag associations.
+- Filtering by tag.
+
+Example categories include relevance, privilege, confidentiality, and investigation topics.
+
+### H. Audit Log
+
+Provide a chronological activity trail for application operations.
+
+Include:
+- User.
+- Event type.
+- Event description.
+- Associated matter or job.
+- Timestamp.
+- Relevant event metadata.
+
+Example events:
+- User logged in.
+- MFA verified.
+- Job opened.
+- Filters applied.
+- Evidence tagged.
+- Extraction created.
+- Output downloaded.
+- Settings changed.
+
+Provide filters for:
+- Date range.
+- User.
+- Event type.
+
+Provide CSV and PDF export actions.
+
+The prototype may simulate audit records. Do not claim cryptographic immutability or tamper-proof storage without implementing the required backend controls.
+
+### I. Settings
+
+Provide application-level configuration.
+
+Potential sections:
+- User profile.
+- User management.
+- Roles and permissions.
+- Security preferences.
+- Application preferences.
+
+Keep settings consistent with the rest of the application.
+
+## 5. Important eDiscovery Concepts
+
+Use these concepts correctly throughout the application:
+
+- **Matter:** Legal case, investigation, or project associated with collected evidence.
+- **Custodian:** Person or data owner whose electronically stored information is collected.
+- **ESI:** Electronically Stored Information.
+- **ECA:** Early Case Assessment; reviewing and filtering evidence before full legal review.
+- **Deduplication:** Identifying duplicate files or records to reduce redundant evidence.
+- **Checksum:** Hash value used to verify file integrity.
+- **Chain of Custody:** Documented history of evidence handling and processing.
+- **RSMF:** Relativity Short Message Format, used to package structured messaging data for downstream review.
+- **DAT Overlay:** Metadata and work-product information that can be loaded into a downstream review platform.
+
+For structured construction data, preserve the relationship between:
+- Parent: Original source document.
+- Child: Readable extracted content.
+- Preserved data: Original structured data or a reference to its stored location.
+
+Do not flatten these relationships into unrelated files.
+
+## 6. Technology Stack
+
+Frontend:
+- Angular.
+- TypeScript.
+- Spartan UI.
+- Tailwind CSS.
+
+Preferred Angular implementation patterns:
+- Standalone components.
+- Angular Router.
+- Lazy-loaded feature routes.
+- Angular Signals for local and shared UI state where appropriate.
+- RxJS for asynchronous streams and reactive workflows.
+- Reactive Forms for complex forms.
+- Reusable services and components.
+- Strongly typed interfaces and models.
+
+Use Spartan UI for accessible UI primitives and components. Use Tailwind CSS for layout, spacing, responsive design, and visual customization.
+
+Before changing project configuration, inspect the existing `package.json`, Angular version, installed Spartan packages, Tailwind setup, and existing folder structure. Preserve working configuration.
+
+Do not introduce another component library without an explicit request.
+
+## 7. Visual Design Direction
+
+The interface should follow the visual direction shown in the supplied ModernETL 3.0 screenshots.
+
+Design characteristics:
+- Warm off-white application background.
+- Near-black navigation sidebar.
+- White cards and content surfaces.
+- Muted grey borders.
+- Charcoal typography.
+- Minimal shadows.
+- Subtle green accents for selected states and primary actions.
+- Clean spacing and restrained typography.
+- Professional enterprise software appearance.
+
+Use these design tokens:
+
+```css
+:root {
+  --background: #F6F5F0;
+  --foreground: #1A1918;
+  --card: #FFFFFF;
+  --card-foreground: #1A1918;
+  --sidebar: #141413;
+  --sidebar-foreground: #A8A59E;
+  --primary: #1A1918;
+  --primary-foreground: #FAF9F6;
+  --secondary: #F0EEE9;
+  --secondary-foreground: #2E2D2A;
+  --muted: #EFECE6;
+  --muted-foreground: #6B6860;
+  --border: #E6E3DC;
+  --input: #E6E3DC;
+  --ring: #1A1918;
+  --radius: 0.5rem;
+}
+```
+
+Use semantic theme variables rather than scattering hardcoded colors throughout components.
+
+The application should have:
+- Persistent dark sidebar.
+- Main content area with breadcrumbs and page headings.
+- Consistent page-level actions.
+- Reusable cards, tables, filters, dialogs, and forms.
+- Clear empty, loading, success, and error states.
+- Responsive behavior for smaller screens.
+
+Avoid excessive gradients, bright colors, heavy shadows, oversized rounded cards, and unnecessary decoration.
+
+## 8. MVP Priorities
+
+Build in this order:
+
+**Phase 1 — Core application**
+- Application layout and navigation.
+- Dashboard.
+- Source management UI.
+- Ingestion jobs.
+- ECA Review.
+- Basic search and filters.
+- Extraction creation.
+- Extraction history.
+- Audit Log.
+
+**Phase 2 — Functional workflows**
+- Working filters and sorting.
+- Evidence selection.
+- Tag management.
+- Extraction configuration.
+- Summary calculations.
+- CSV export.
+- Mock processing progress and job status transitions.
+
+**Phase 3 — Advanced capabilities**
+- More detailed validation reports.
+- File and message previews.
+- Chain-of-custody relationship views.
+- `.dat` overlay generation.
+- More realistic processing simulations.
+- Role-based permissions.
+- Optional backend integration.
+
+Prioritize complete, working user workflows over adding many unfinished screens.
+
+## 9. Development Rules for Codex
+
+Before writing or changing code:
+
+1. Inspect the existing repository and understand its structure.
+2. Identify existing components, routes, services, models, and styling configuration.
+3. Reuse existing implementations where appropriate.
+4. Follow existing naming conventions and coding patterns.
+5. Avoid unnecessary dependencies.
+6. Keep components focused and reusable.
+7. Use strongly typed data models instead of `any` wherever possible.
+8. Keep mock data separate from UI components.
+9. Implement actual interactions for visible controls.
+10. Do not silently replace existing architecture or rewrite unrelated files.
+
+Initially, use realistic mock data and frontend services to demonstrate workflows. Do not invent real API endpoints, external integrations, authentication systems, or backend capabilities.
+
+When implementing a feature, ensure its loading states, empty states, validation, error handling, and success feedback work properly.
+
+## 10. Overall Product Goal
+
+ChainETL should demonstrate the frontend engineering required to build a sophisticated enterprise eDiscovery processing platform.
+
+The strongest parts of the project should be:
+- Complex data tables and filtering.
+- Multi-step ingestion and extraction workflows.
+- Evidence and conversation review interfaces.
+- Dynamic forms.
+- Processing job monitoring.
+- Data validation and audit trails.
+- Reusable Angular architecture.
+- Consistent, polished enterprise UI.
+
+Build ChainETL as a coherent product, not a collection of unrelated dashboard pages.
