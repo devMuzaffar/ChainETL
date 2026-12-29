@@ -2,7 +2,6 @@
    App Routes
 */
 
-// Imports
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { AuthLayout } from './layouts/auth/auth-layout';
@@ -23,6 +22,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'overview',
+    redirectTo: 'ingest',
   },
 ];

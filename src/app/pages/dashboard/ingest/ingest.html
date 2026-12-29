@@ -1,0 +1,55 @@
+<!-- Page Header -->
+<div>
+  <app-page-header title="Ingest"
+    subTitle="Architecture placeholder for ChainETL workflows on the 12-column dashboard grid." />
+</div>
+
+<!-- Planned Workflows Card -->
+<div class="lg:col-span-8">
+  <app-card title="Planned workflows"
+    subTitle="Each item below marks an approved ChainETL module ready to be wired into this shell.">
+    <button cardAction hlmBtn variant="outline" size="sm" type="button" disabled>
+      4 planned
+    </button>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      @for (workflow of workflows; track workflow.id) {
+      <div class="border-border bg-secondary/40 flex flex-col gap-1 rounded-lg border p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-foreground text-sm font-medium">{{ workflow.title }}</span>
+          <span class="text-muted-foreground text-xs">{{ workflow.status }}</span>
+        </div>
+        <p class="text-muted-foreground text-xs leading-relaxed">{{ workflow.description }}</p>
+      </div>
+      }
+    </div>
+  </app-card>
+</div>
+
+<!-- Grid Reference Card -->
+<div class="lg:col-span-4">
+  <app-card title="Grid layout check" subTitle="Widgets default to 12 columns inside the scrollable content area.">
+    <button cardAction hlmBtn variant="ghost" size="sm" type="button" (click)="toggleGridClasses()">
+      {{ showGridClasses() ? 'Hide' : 'Show' }}
+    </button>
+
+    <div class="flex flex-col gap-2.5 text-xs">
+      @if (showGridClasses()) {
+      <div class="border-border bg-muted/60 rounded-md border px-3 py-2">
+        <span class="text-foreground font-medium">Page header:</span>
+        <code class="text-muted-foreground ml-1">div (default col-span-12)</code>
+      </div>
+      <div class="border-border bg-muted/60 rounded-md border px-3 py-2">
+        <span class="text-foreground font-medium">Primary panel:</span>
+        <code class="text-muted-foreground ml-1">lg:col-span-8</code>
+      </div>
+      <div class="border-border bg-muted/60 rounded-md border px-3 py-2">
+        <span class="text-foreground font-medium">Side panel:</span>
+        <code class="text-muted-foreground ml-1">lg:col-span-4</code>
+      </div>
+      } @else {
+      <p class="text-muted-foreground">Grid span classes hidden. Click Show to inspect them.</p>
+      }
+    </div>
+  </app-card>
+</div>

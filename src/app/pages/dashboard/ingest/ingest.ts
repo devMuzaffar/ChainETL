@@ -1,14 +1,16 @@
 /*
-   Overview
+   Ingest
 
-   Placeholder overview page arranged on the dashboard layout's 12-column grid
-   to validate layout spacing and widget placement for future ChainETL modules.
+   Placeholder ingest page arranged on the dashboard layout's 12-column grid
+   to validate layout spacing and widget placement for ChainETL workflows.
 */
 
-// Imports
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { HlmCardImports } from '@spartan-ng/helm/card';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { AppCard } from '@app/components/dashboard/app-card/app-card';
+import { PageHeader } from '@app/components/dashboard/page-header/page-header';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
+// Types
 interface WorkflowPlaceholder {
   readonly id: string;
   readonly title: string;
@@ -17,13 +19,15 @@ interface WorkflowPlaceholder {
 }
 
 @Component({
-  selector: 'app-overview',
-  imports: [HlmCardImports],
-  templateUrl: './overview.html',
+  selector: 'app-ingest',
+  imports: [AppCard, HlmButtonImports, PageHeader],
+  templateUrl: './ingest.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Overview {
+export class Ingest {
   // Vars
+  readonly showGridClasses = signal(true);
+
   readonly workflows: readonly WorkflowPlaceholder[] = [
     {
       id: 'ingestion',
@@ -50,4 +54,9 @@ export class Overview {
       status: 'Planned',
     },
   ];
+
+  // Handlers
+  toggleGridClasses(): void {
+    this.showGridClasses.update((visible) => !visible);
+  }
 }

@@ -5,14 +5,13 @@
    ChainETL brand mark, grouped routes from `NAV_GROUPS`, and signed-in footer.
 */
 
-// Imports
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLayoutDashboard, lucideLogOut } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { AuthService } from '../../../core/auth/auth.service';
-import { NAV_GROUPS } from '../menu-list';
+import { AuthService } from '@app/core/auth/auth.service';
+import { NAV_GROUPS } from '@app/layouts/dashboard/menu-list';
 
 @Component({
   selector: 'app-sidebar',
@@ -33,6 +32,7 @@ export class DashboardSidebar {
 
   readonly navGroups = NAV_GROUPS;
 
+  // Derived
   readonly userEmail = computed(() => this.authService.userEmail() ?? 'demo@chainetl.local');
   readonly userInitials = computed(() => {
     const email = this.userEmail();

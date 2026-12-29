@@ -5,24 +5,27 @@
    and session storage. Replace with a real backend flow before production use.
 */
 
-// Imports
 import { Injectable, computed, signal } from '@angular/core';
 
+// Types
 export interface AuthSession {
   email: string;
   signedInAt: string;
 }
 
+// Constants
 const SESSION_STORAGE_KEY = 'chainetl.demo.session';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  // State
   private readonly _session = signal<AuthSession | null>(this.readStoredSession());
 
   readonly session = this._session.asReadonly();
   readonly isAuthenticated = computed(() => this._session() !== null);
   readonly userEmail = computed(() => this._session()?.email ?? null);
 
+  // Actions
   login(email: string, _password: string): AuthSession {
     const normalizedEmail = email.trim().toLowerCase();
     const session: AuthSession = {
@@ -40,6 +43,7 @@ export class AuthService {
     this.clearStoredSession();
   }
 
+  // Storage
   private readStoredSession(): AuthSession | null {
     try {
       const raw = globalThis.sessionStorage?.getItem(SESSION_STORAGE_KEY);

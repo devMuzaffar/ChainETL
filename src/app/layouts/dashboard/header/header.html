@@ -3,9 +3,9 @@
   <div class="flex min-w-0 items-center gap-2.5">
     <button hlmSidebarTrigger class="shrink-0 cursor-pointer"></button>
 
-    <hlm-separator orientation="vertical" class="hidden h-4 sm:inline-flex" />
+    <hlm-separator orientation="vertical" class="hidden h-6 sm:inline-flex" />
 
-    <span class="text-foreground truncate text-sm font-medium">Overview</span>
+    <span class="text-foreground truncate text-sm font-medium">Ingest</span>
   </div>
 
   <!-- Right: Active Session -->
@@ -16,13 +16,7 @@
       <span class="max-w-44 truncate">{{ userEmail() }}</span>
     </div>
 
-    <button
-      hlmBtn
-      type="button"
-      variant="ghost"
-      size="sm"
-      class="cursor-pointer"
-      (click)="onLogout()">
+    <button hlmBtn type="button" variant="ghost" size="sm" class="cursor-pointer" (click)="onLogout()">
       <ng-icon name="lucideLogOut" class="size-3.5" />
       <span class="hidden sm:inline">Sign out</span>
     </button>

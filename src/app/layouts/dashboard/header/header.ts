@@ -5,7 +5,6 @@
    label, and signed-in session badge with sign-out action.
 */
 
-// Imports
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -13,7 +12,7 @@ import { lucideLogOut, lucideUser } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 
 @Component({
   selector: 'app-header',

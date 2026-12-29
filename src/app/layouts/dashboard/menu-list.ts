@@ -30,8 +30,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       {
         icon: 'lucideLayoutDashboard',
-        label: 'Overview',
-        route: '/overview',
+        label: 'Ingest',
+        route: '/ingest',
         // permission: 'authenticated',
       },
     ],

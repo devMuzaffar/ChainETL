@@ -1,0 +1,21 @@
+<hlm-card class="h-full">
+  <hlm-card-header>
+    <!-- Title -->
+    <h2 hlmCardTitle>{{ title() }}</h2>
+
+    <!-- Subtitle -->
+    @if (subTitle()) {
+      <p hlmCardDescription>{{ subTitle() }}</p>
+    }
+
+    <!-- Action slot: buttons, badges, custom components, or plain text -->
+    <div hlmCardAction class="empty:hidden">
+      <ng-content select="[cardAction]" />
+    </div>
+  </hlm-card-header>
+
+  <!-- Body -->
+  <div hlmCardContent>
+    <ng-content />
+  </div>
+</hlm-card>

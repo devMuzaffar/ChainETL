@@ -147,19 +147,61 @@ Rules:
 - Do not move the reserved logic into another file to bypass this restriction.
 - Other features may be scaffolded around these files, but leave the reserved implementation points clear for manual work.
 
-## Page Grid
+## Page Grid & Dashboard Page Template
 
-Every page under `src/app/pages/dashboard` is a flat list of grid-item wrappers on the layout's 12-column grid. Follow `.github/instructions/dashboard-page-grid.instructions.md` for span tokens, wrapper rules, and the component host contract before writing a route template. Do not invent grid tokens or bypass the wrapper contract.
+Every page under `src/app/pages/dashboard` follows the structure established by `src/app/pages/dashboard/ingest/ingest.html`:
+
+- **Flat 12-column grid wrappers:** Each top-level block is wrapped in a `<div>`. The layout grid applies `[:where(&)>*>*]:col-span-12`, so plain `<div>` wrappers default to full width. Only add responsive span overrides (e.g. `sm:col-span-6 lg:col-span-3`, `lg:col-span-8`, `lg:col-span-4`) — do not add redundant `col-span-12`.
+- **Page header:** Start every dashboard page with `<div><app-page-header title="..." subTitle="..." /></div>` (imported from `@app/components/dashboard/page-header/page-header`). Project right-aligned header controls directly inside `<app-page-header>`.
+- **Cards:** Use `<app-card title="..." subTitle="...">` (imported from `@app/components/dashboard/app-card/app-card`) instead of repeating raw card markup.
+  - Project header actions (buttons, badges, custom components, or text) using the `cardAction` attribute.
+  - Do not pass layout classes as a `contentClass` input; put an explicit inner layout `<div>` (e.g. `<div class="grid gap-3 sm:grid-cols-2">` or `<div class="flex flex-col gap-2.5">`) inside `<app-card>`.
+- **Spartan UI & styling:**
+  - Prefer `<hlm-card>`, `<hlm-card-header>`, and `<hlm-card-footer>` element tags when composing custom Helm cards.
+  - Use Spartan Helm components (`HlmButtonImports`, etc.) and `<ng-icon name="lucide...">` with `provideIcons`.
+  - Use `gap-*` instead of `space-*`, `size-*` for equal dimensions, and semantic theme tokens only.
+  - Use `@app/*` for internal imports and `@spartan-ng/helm/*` for Spartan imports.
+
+Reference template:
+
+```html
+<!-- Page Header -->
+<div>
+  <app-page-header title="Page Title" subTitle="Short description of the workflow." />
+</div>
+
+<!-- Primary Card -->
+<div class="lg:col-span-8">
+  <app-card title="Section title" subTitle="Optional supporting copy.">
+    <button cardAction hlmBtn variant="outline" size="sm" type="button">Action</button>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <!-- Card content -->
+    </div>
+  </app-card>
+</div>
+
+<!-- Side Card -->
+<div class="lg:col-span-4">
+  <app-card title="Side panel" subTitle="Optional supporting copy.">
+    <div class="flex flex-col gap-2.5 text-xs">
+      <!-- Card content -->
+    </div>
+  </app-card>
+</div>
+```
 
 ## Code Commenting Rules
 
-- Add a small section comment above each meaningful block. Comments mark structure only; do not explain obvious syntax.
+- Add a small section comment above each meaningful block (`// Types`, `// Constants`, `// State`, `// Derived`, `// Actions`, `// Handlers`, `// Helpers`). Comments mark structure only; do not explain obvious syntax.
+- Do not add a `// Imports` comment above import statements. Place a single blank line between the top block comment and the first `import`.
 - Component `.ts` files start with a block comment at the very top, above imports. Use the component name in Title Case, indented three spaces, a blank line, then one short paragraph describing what the component renders.
 - Keep that description to two or three wrapped lines. Never use a single-line block comment such as `/* App Card */`.
 - Every other `.ts` file (services, data, models, utilities, barrels) starts with the same block-comment format at the very top, before imports. Use the file's subject as the title and one short paragraph describing its purpose.
 - Exceptions: `*.routes.ts` files and root/bootstrap files (`main.ts`, `app.ts`, `app.config.ts`, `app.routes.ts`) use name only, with no description paragraph.
 - Every component class starts its member declarations with `// Vars` above inputs, signals, and injected dependencies.
 - The `// Vars` rule applies only to `@Component`-decorated classes, not services, routes, data files, or plain models.
+- In HTML templates, place short comments directly above logical elements and slots (for example, `<!-- Title -->`, `<!-- Subtitle -->`, `<!-- Action slot: ... -->`).
 
 Example component file:
 
@@ -170,7 +212,6 @@ Example component file:
    Displays ingestion jobs with status, progress, and available job actions.
 */
 
-// Imports
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
 @Component({
@@ -181,6 +222,8 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 export class IngestionJobListComponent {
   // Vars
   readonly jobs = signal<IngestionJob[]>([]);
+
+  // Derived
   readonly jobCount = computed(() => this.jobs().length);
 
   // Handlers
@@ -191,14 +234,22 @@ export class IngestionJobListComponent {
 Example template structure comments:
 
 ```html
-<!-- Page Header -->
-<app-page-header />
+<section class="flex flex-wrap items-start justify-between gap-3">
+  <div class="flex min-w-0 flex-col gap-1.5">
+    <!-- Title -->
+    <h1 class="text-foreground text-xl font-semibold tracking-tight">{{ title() }}</h1>
 
-<!-- Filters -->
-<app-discovery-filters />
+    <!-- Subtitle -->
+    @if (subTitle()) {
+      <p class="text-muted-foreground text-sm">{{ subTitle() }}</p>
+    }
+  </div>
 
-<!-- Results -->
-<app-discovery-results />
+  <!-- Action slot: projected controls pinned to the far right -->
+  <div class="shrink-0 empty:hidden md:my-2.5">
+    <ng-content />
+  </div>
+</section>
 ```
 
 ## General Coding Rules

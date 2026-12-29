@@ -14,6 +14,9 @@
     "module": "preserve",
     "baseUrl": ".",
     "paths": {
+      "@app/*": [
+        "src/app/*"
+      ],
       "@spartan-ng/helm/*": [
         "libs/ui/*/src/index.ts"
       ],

@@ -5,7 +5,6 @@
    shader background, pairing a brief workflow overview with the routed form.
 */
 
-// Imports
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NgxDarkVeilComponent } from '@omnedia/ngx-dark-veil';

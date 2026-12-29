@@ -5,7 +5,6 @@
    components for ChainETL demo workflows.
 */
 
-// Imports
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,7 +12,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 
 @Component({
   selector: 'app-login',

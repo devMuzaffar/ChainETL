@@ -1,6 +1,11 @@
-/* 
-    Global Type for ETL
+/*
+   ETL Models
+
+   Shared domain interfaces and union types for ingestion jobs, discovery
+   messages, Procore parent/child/preserved records, and export audit logs.
 */
+
+// Types
 
 export type SourceType = 'SLACK' | 'WHATSAPP' | 'PROCORE' | 'CSV';
 export type JobStatus = 'QUEUED' | 'PROCESSING' | 'VALIDATED' | 'FAILED';

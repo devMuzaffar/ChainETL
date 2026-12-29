@@ -5,7 +5,6 @@
    header, scrollable 12-column page grid, and scrolling footer.
 */
 
-// Imports
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';

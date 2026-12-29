@@ -20,7 +20,7 @@
 }
 
 :host ::ng-deep .auth-veil .darkveil-canvas {
-  filter: saturate(0.45) brightness(0.68);
+  filter: sepia(0.35) saturate(0.3) brightness(0.55);
   opacity: 0.9;
 }
 
