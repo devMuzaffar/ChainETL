@@ -1,55 +1,70 @@
 <!-- Page Header -->
 <div>
-  <app-page-header title="Ingest"
-    subTitle="Architecture placeholder for ChainETL workflows on the 12-column dashboard grid." />
+  <app-page-header title="Ingest Queue" [subTitle]="totalJobsSubtitle()">
+    <button hlmBtn type="button" class="cursor-pointer" (click)="openIngestDialog()">
+      <ng-icon name="lucidePlus" />
+      Ingest Data
+    </button>
+  </app-page-header>
 </div>
 
-<!-- Planned Workflows Card -->
-<div class="lg:col-span-8">
-  <app-card title="Planned workflows"
-    subTitle="Each item below marks an approved ChainETL module ready to be wired into this shell.">
-    <button cardAction hlmBtn variant="outline" size="sm" type="button" disabled>
-      4 planned
+<!-- Discovery Notice -->
+@if (discoveryNotice(); as notice) {
+<div>
+  <hlm-alert class="bg-card border-border flex items-center justify-between gap-3">
+    <p hlmAlertDescription class="text-foreground text-xs">{{ notice }}</p>
+    <button hlmBtn variant="ghost" size="icon-xs" type="button" class="shrink-0 cursor-pointer"
+      aria-label="Dismiss notice" (click)="dismissDiscoveryNotice()">
+      <ng-icon name="lucideX" />
     </button>
+  </hlm-alert>
+</div>
+}
 
-    <div class="grid gap-3 sm:grid-cols-2">
-      @for (workflow of workflows; track workflow.id) {
-      <div class="border-border bg-secondary/40 flex flex-col gap-1 rounded-lg border p-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-foreground text-sm font-medium">{{ workflow.title }}</span>
-          <span class="text-muted-foreground text-xs">{{ workflow.status }}</span>
-        </div>
-        <p class="text-muted-foreground text-xs leading-relaxed">{{ workflow.description }}</p>
-      </div>
-      }
-    </div>
-  </app-card>
+<!-- KPI 1: In Queue / Processing -->
+<div class="sm:col-span-6 lg:col-span-3">
+  <app-ingest-kpi-card title="In Queue / Processing" [value]="inQueueCount()"
+    description="Pending and active pipeline runs" icon="lucideActivity"
+    iconClass="bg-brand-accent/12 text-brand-accent" [pulse]="inQueueCount() > 0" />
 </div>
 
-<!-- Grid Reference Card -->
-<div class="lg:col-span-4">
-  <app-card title="Grid layout check" subTitle="Widgets default to 12 columns inside the scrollable content area.">
-    <button cardAction hlmBtn variant="ghost" size="sm" type="button" (click)="toggleGridClasses()">
-      {{ showGridClasses() ? 'Hide' : 'Show' }}
-    </button>
+<!-- KPI 2: Failed Jobs -->
+<div class="sm:col-span-6 lg:col-span-3">
+  <app-ingest-kpi-card title="Failed Jobs" [value]="failedCount()" description="Jobs requiring retry or inspection"
+    icon="lucideAlertCircle" iconClass="bg-destructive/10 text-destructive" valueClass="text-destructive" />
+</div>
 
-    <div class="flex flex-col gap-2.5 text-xs">
-      @if (showGridClasses()) {
-      <div class="border-border bg-muted/60 rounded-md border px-3 py-2">
-        <span class="text-foreground font-medium">Page header:</span>
-        <code class="text-muted-foreground ml-1">div (default col-span-12)</code>
-      </div>
-      <div class="border-border bg-muted/60 rounded-md border px-3 py-2">
-        <span class="text-foreground font-medium">Primary panel:</span>
-        <code class="text-muted-foreground ml-1">lg:col-span-8</code>
-      </div>
-      <div class="border-border bg-muted/60 rounded-md border px-3 py-2">
-        <span class="text-foreground font-medium">Side panel:</span>
-        <code class="text-muted-foreground ml-1">lg:col-span-4</code>
-      </div>
-      } @else {
-      <p class="text-muted-foreground">Grid span classes hidden. Click Show to inspect them.</p>
-      }
-    </div>
-  </app-card>
+<!-- KPI 3: File Dupes Skipped -->
+<div class="sm:col-span-6 lg:col-span-3">
+  <app-ingest-kpi-card title="File Dupes Skipped" [value]="fileDupeCount()" description="Hash-level exact match"
+    icon="lucideCopy" iconClass="bg-status-amber-soft text-status-amber" valueClass="text-status-amber" />
+</div>
+
+<!-- KPI 4: Body Dupes Skipped -->
+<div class="sm:col-span-6 lg:col-span-3">
+  <app-ingest-kpi-card title="Body Dupes Skipped" [value]="bodyDupeCount()" description="Extracted content duplicates"
+    icon="lucideFileDiff" iconClass="bg-status-orange-soft text-status-orange" valueClass="text-status-orange" />
+</div>
+
+<!-- Filter & Toolbar Strip -->
+<div>
+  <app-ingest-filter-bar [searchValue]="searchInputValue()" [sourceFilter]="sourceFilter()"
+    [statusFilter]="statusFilter()" [isRefreshing]="isRefreshing()" [canExport]="filteredJobs().length > 0"
+    (searchChanged)="onSearchChange($event)" (sourceChanged)="setSourceFilter($event)"
+    (statusChanged)="setStatusFilter($event)" (refreshRequested)="onRefresh()" (exportRequested)="onExportCsv()" />
+</div>
+
+<!-- Job Queue Table & Overlays -->
+<div>
+  <app-ingest-job-table [jobs]="filteredJobs()" [selectedJobId]="selectedJobId()"
+    (inspectRequested)="inspectJob($event)" (retryRequested)="retryJob($event)" (proceedRequested)="proceedJob($event)"
+    (clearFiltersRequested)="clearFilters()" />
+
+  <!-- Inspection Drawer (CDK Overlay) -->
+  <app-job-inspection-sheet [job]="selectedJob()" (closed)="closeInspectionSheet()" (retryRequested)="retryJob($event)"
+    (proceedRequested)="proceedJob($event)" />
+
+  <!-- Ingest Data Dialog (CDK Overlay) -->
+  <app-ingest-data-dialog [open]="ingestDialogOpen()" (closed)="closeIngestDialog()"
+    (fileSubmitted)="onFileSubmitted($event)" (demoPullRequested)="onDemoPullRequested($event)" />
 </div>

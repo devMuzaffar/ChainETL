@@ -5,12 +5,12 @@
 
     <!-- Subtitle -->
     @if (subTitle()) {
-      <p class="text-muted-foreground text-sm">{{ subTitle() }}</p>
+    <p class="text-muted-foreground text-sm">{{ subTitle() }}</p>
     }
   </div>
 
   <!-- Action slot: projected controls pinned to the far right -->
-  <div class="shrink-0 empty:hidden md:my-2.5">
+  <div class="shrink-0 my-auto max-sm:ml-auto empty:hidden md:my-2.5">
     <ng-content />
   </div>
 </section>

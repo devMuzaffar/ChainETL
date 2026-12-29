@@ -1,0 +1,207 @@
+<hlm-sheet side="right" [state]="sheetState()" (stateChanged)="onStateChanged($event)">
+  <hlm-sheet-content
+    *hlmSheetPortal="let ctx"
+    class="flex h-full w-full flex-col gap-0 p-0 sm:max-w-md">
+    @if (job(); as current) {
+      <!-- Drawer Header -->
+      <hlm-sheet-header class="border-border shrink-0 border-b px-5 pt-5 pb-4 pe-12">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 hlmSheetTitle class="text-base font-semibold tracking-tight">Job Inspection</h2>
+          <span
+            hlmBadge
+            [variant]="current.status === 'FAILED' ? 'destructive' : 'outline'"
+            [class]="statusBadgeClass(current.status)">
+            @if (current.status === 'PROCESSING') {
+              <span class="bg-brand-accent size-1.5 rounded-full motion-safe:animate-pulse"></span>
+            }
+            {{ current.status }}
+          </span>
+        </div>
+        <p hlmSheetDescription class="truncate text-xs">
+          {{ current.id }} · {{ current.fileName }}
+        </p>
+      </hlm-sheet-header>
+
+      <!-- Scrollable Drawer Body -->
+      <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
+        <!-- Error & Retry CTA -->
+        @if (current.status === 'FAILED' && current.errorMessage) {
+          <div class="border-destructive/30 bg-destructive/8 flex flex-col gap-1 rounded-lg border p-3 text-xs">
+            <span class="text-destructive font-medium">Pipeline error</span>
+            <p class="text-destructive/90 leading-relaxed">{{ current.errorMessage }}</p>
+          </div>
+        }
+
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          class="w-full cursor-pointer"
+          [disabled]="current.status !== 'FAILED'"
+          (click)="onRetry()">
+          <ng-icon name="lucideRotateCcw" />
+          Retry from Failed Stage
+        </button>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-2.5">
+            <span class="text-muted-foreground text-xs">Source</span>
+            <span class="text-foreground truncate text-xs font-medium">{{ sourceLabel() }}</span>
+          </div>
+          <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-2.5">
+            <span class="text-muted-foreground text-xs">Size</span>
+            <span class="text-foreground truncate text-xs font-medium">{{ formattedSize() }}</span>
+          </div>
+          <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-2.5">
+            <span class="text-muted-foreground text-xs">Created</span>
+            <span class="text-foreground truncate text-xs font-medium">{{ createdRelative() }}</span>
+          </div>
+        </div>
+
+        <hlm-separator />
+
+        <!-- Cryptographic Hashes -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-foreground text-xs font-semibold">Custody Hashes (SHA-256)</h3>
+            <span class="text-brand-accent inline-flex items-center gap-1 text-xs font-medium">
+              <ng-icon name="lucideShieldCheck" />
+              Custody Baseline Verified
+            </span>
+          </div>
+
+          <!-- File SHA-256 -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-muted-foreground text-xs">File SHA-256</span>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="xs"
+                type="button"
+                class="cursor-pointer"
+                [disabled]="!current.fileHash"
+                (click)="copyHash('file', current.fileHash)">
+                <ng-icon [name]="copiedField() === 'file' ? 'lucideCheck' : 'lucideCopy'" />
+                {{ copiedField() === 'file' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <p class="bg-muted/60 text-foreground rounded-md p-2 font-mono text-xs break-all">
+              {{ current.fileHash ?? 'Pending...' }}
+            </p>
+          </div>
+
+          <!-- Body SHA-256 -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-muted-foreground text-xs">Body SHA-256</span>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="xs"
+                type="button"
+                class="cursor-pointer"
+                [disabled]="!current.bodyHash"
+                (click)="copyHash('body', current.bodyHash)">
+                <ng-icon [name]="copiedField() === 'body' ? 'lucideCheck' : 'lucideCopy'" />
+                {{ copiedField() === 'body' ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <p class="bg-muted/60 text-foreground rounded-md p-2 font-mono text-xs break-all">
+              {{ bodyHashDisplay() }}
+            </p>
+          </div>
+
+          @if (current.duplicateOfJobId) {
+            <p class="text-muted-foreground text-xs">
+              Duplicate reference: <span class="text-foreground font-medium">{{ current.duplicateOfJobId }}</span>
+            </p>
+          }
+        </section>
+
+        <hlm-separator />
+
+        <!-- 9-Stage Pipeline Trace -->
+        <section class="flex flex-col gap-3">
+          <h3 class="text-foreground text-xs font-semibold">9-Stage Pipeline Trace</h3>
+
+          <ol class="flex flex-col">
+            @for (step of current.steps; track step.stage; let isLast = $last) {
+              <li class="relative flex gap-3 pb-4 last:pb-0">
+                <!-- Vertical Connector -->
+                @if (!isLast) {
+                  <span class="bg-border absolute top-6 bottom-0 left-[11px] w-px" aria-hidden="true"></span>
+                }
+
+                <!-- Stage Icon -->
+                <div
+                  class="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border"
+                  [class]="
+                    step.status === 'DONE'
+                      ? 'border-brand-accent/40 bg-brand-accent/12 text-brand-accent'
+                      : step.status === 'FAILED'
+                        ? 'border-destructive/40 bg-destructive/12 text-destructive'
+                        : step.status === 'RUNNING'
+                          ? 'border-foreground/30 bg-secondary text-foreground'
+                          : 'border-border bg-muted text-muted-foreground'
+                  ">
+                  @switch (step.status) {
+                    @case ('DONE') {
+                      <ng-icon name="lucideCheck" class="text-[length:--spacing(3)]" />
+                    }
+                    @case ('RUNNING') {
+                      <hlm-spinner class="text-[length:--spacing(3)]" aria-label="Running stage" />
+                    }
+                    @case ('FAILED') {
+                      <ng-icon name="lucideX" class="text-[length:--spacing(3)]" />
+                    }
+                    @case ('SKIPPED') {
+                      <ng-icon name="lucideMinus" class="text-[length:--spacing(3)]" />
+                    }
+                    @default {
+                      <span class="bg-muted-foreground/50 size-1.5 rounded-full"></span>
+                    }
+                  }
+                </div>
+
+                <!-- Stage Details -->
+                <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      class="text-xs font-medium"
+                      [class]="step.status === 'WAITING' ? 'text-muted-foreground' : 'text-foreground'">
+                      {{ step.label }}
+                    </span>
+                    <span class="text-muted-foreground shrink-0 font-mono text-[11px] tabular-nums">
+                      {{ stepDuration(step.durationMs) }}
+                    </span>
+                  </div>
+                  @if (step.note) {
+                    <p
+                      class="text-xs leading-relaxed"
+                      [class]="step.status === 'FAILED' ? 'text-destructive' : 'text-muted-foreground'">
+                      {{ step.note }}
+                    </p>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+      </div>
+
+      <!-- Pinned Footer -->
+      <hlm-sheet-footer class="border-border bg-card shrink-0 border-t px-5 py-4">
+        <button
+          hlmBtn
+          type="button"
+          class="w-full cursor-pointer"
+          [disabled]="!current.readyForDiscovery"
+          (click)="onProceed()">
+          Proceed to Discovery
+        </button>
+      </hlm-sheet-footer>
+    }
+  </hlm-sheet-content>
+</hlm-sheet>

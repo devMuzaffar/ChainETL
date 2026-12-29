@@ -1,7 +1,7 @@
 /*
    App Card
 
-   Reusable Spartan card wrapper with required title, optional subtitle,
+   Reusable Spartan card wrapper with optional title, subtitle, footer text,
    projected `[cardAction]` header slot, and default content projection.
 */
 
@@ -19,6 +19,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 })
 export class AppCard {
   // Vars
-  readonly title = input.required<string>();
+  readonly title = input<string>('');
   readonly subTitle = input<string>('');
+  readonly footer = input<string>('');
 }

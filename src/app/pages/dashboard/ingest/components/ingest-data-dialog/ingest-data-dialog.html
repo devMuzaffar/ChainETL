@@ -1,0 +1,117 @@
+<hlm-dialog [state]="dialogState()" (stateChanged)="onStateChanged($event)">
+  <hlm-dialog-content *hlmDialogPortal="let ctx" class="w-full sm:max-w-lg">
+    <!-- Dialog Header -->
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>Ingest Data</h2>
+      <p hlmDialogDescription>
+        Upload a local file to compute live SHA-256 hashes or trigger a simulated connector pull.
+      </p>
+    </hlm-dialog-header>
+
+    <!-- Mode Tabs -->
+    <hlm-tabs tab="upload" class="w-full">
+      <hlm-tabs-list class="w-full">
+        <button hlmTabsTrigger="upload" type="button" class="flex-1 cursor-pointer">
+          Real File Upload
+        </button>
+        <button hlmTabsTrigger="demo" type="button" class="flex-1 cursor-pointer">
+          Quick Connector Pull (Demo)
+        </button>
+      </hlm-tabs-list>
+
+      <!-- Tab 1: Real File Upload -->
+      <div hlmTabsContent="upload" class="pt-4">
+        <div class="flex flex-col gap-4">
+          <label
+            for="ingest-file-input"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)"
+            class="border-border hover:bg-muted/50 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center transition-colors"
+            [class.bg-muted/60]="isDragging()"
+            [class.border-brand-accent]="isDragging()">
+            <input
+              id="ingest-file-input"
+              type="file"
+              accept=".csv,.json,.txt,.eml"
+              class="sr-only"
+              (change)="onFileSelected($event)" />
+            <div class="bg-secondary text-foreground flex size-10 items-center justify-center rounded-full">
+              <ng-icon name="lucideUploadCloud" />
+            </div>
+            @if (selectedFile(); as file) {
+              <div class="flex flex-col gap-0.5">
+                <span class="text-foreground text-sm font-medium">{{ file.name }}</span>
+                <span class="text-muted-foreground text-xs">{{ selectedFileSize() }} · Click to change</span>
+              </div>
+            } @else {
+              <div class="flex flex-col gap-0.5">
+                <span class="text-foreground text-sm font-medium">Drop a file or click to browse</span>
+                <span class="text-muted-foreground text-xs">Accepts .csv, .json, .txt, and .eml</span>
+              </div>
+            }
+          </label>
+
+          <p class="text-muted-foreground text-xs leading-relaxed">
+            Computes real SHA-256 file and normalized body hashes locally in your browser via Web
+            Crypto. Re-uploading the same file flags <strong>FILE_DUPE</strong>; a renamed copy with
+            whitespace changes flags <strong>BODY_DUPE</strong>.
+          </p>
+
+          <hlm-dialog-footer>
+            <button hlmBtn variant="outline" type="button" class="cursor-pointer" (click)="onStateChanged('closed')">
+              Cancel
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              class="cursor-pointer"
+              [disabled]="!selectedFile()"
+              (click)="submitFile()">
+              Run 9-Stage Pipeline
+            </button>
+          </hlm-dialog-footer>
+        </div>
+      </div>
+
+      <!-- Tab 2: Quick Connector Pull -->
+      <div hlmTabsContent="demo" class="pt-4">
+        <div class="flex flex-col gap-3">
+          <div class="grid gap-2.5 sm:grid-cols-2">
+            @for (connector of connectorOptions; track connector.source) {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="h-auto cursor-pointer flex-col items-start gap-1 p-3 text-start"
+                (click)="triggerDemoPull(connector.source)">
+                <span class="flex items-center gap-1.5 text-sm font-medium">
+                  <ng-icon [name]="connector.icon" />
+                  {{ connector.title }}
+                </span>
+                <span class="text-muted-foreground text-xs font-normal">
+                  {{ connector.description }}
+                </span>
+              </button>
+            }
+          </div>
+
+          <button
+            hlmBtn
+            variant="destructive"
+            type="button"
+            class="w-full cursor-pointer justify-start"
+            (click)="triggerDemoPull('CSV', { simulateFailure: true })">
+            <ng-icon name="lucideAlertTriangle" />
+            Simulate Corrupt GZIP Failure (Test Retry)
+          </button>
+
+          <p class="text-muted-foreground text-xs leading-relaxed">
+            Connector pulls are simulated locally for demonstration — no external API connections are
+            configured.
+          </p>
+        </div>
+      </div>
+    </hlm-tabs>
+  </hlm-dialog-content>
+</hlm-dialog>

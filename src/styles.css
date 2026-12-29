@@ -9,6 +9,10 @@
 @theme inline {
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-foreground: var(--brand-accent-foreground);
+  --color-status-amber: var(--status-amber);
+  --color-status-amber-soft: var(--status-amber-soft);
+  --color-status-orange: var(--status-orange);
+  --color-status-orange-soft: var(--status-orange-soft);
 }
 
 /* Light theme */
@@ -50,6 +54,11 @@
 
   --brand-accent: #477C69;
   --brand-accent-foreground: #FFFFFF;
+
+  --status-amber: #8A5A12;
+  --status-amber-soft: #FBF4E6;
+  --status-orange: #9A4A1C;
+  --status-orange-soft: #FDEFE7;
 
   --destructive: oklch(0.577 0.245 27.325);
 
@@ -103,6 +112,14 @@
   --accent-foreground: oklch(0.985 0.001 106.423);
 
   --destructive: oklch(0.704 0.191 22.216);
+
+  --brand-accent: #6DA38E;
+  --brand-accent-foreground: #141413;
+
+  --status-amber: #E5B567;
+  --status-amber-soft: oklch(0.29 0.05 75);
+  --status-orange: #E89A6C;
+  --status-orange-soft: oklch(0.29 0.06 45);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
