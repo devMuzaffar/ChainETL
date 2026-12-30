@@ -1,0 +1,36 @@
+<div class="flex flex-wrap items-center justify-between gap-2 px-0.5 py-3">
+  <!-- Entry Summary -->
+  <p class="text-muted-foreground whitespace-nowrap text-xs tabular-nums sm:text-sm">
+    Showing {{ shownCount() }} of {{ totalItems() }} entries
+  </p>
+
+  <!-- Pagination Controls -->
+  <nav hlmPagination class="mx-0 w-auto shrink-0 justify-end" [attr.aria-label]="ariaLabel()">
+    <ul hlmPaginationContent class="gap-1">
+      <li hlmPaginationItem>
+        <hlm-pagination-previous iconOnly="true" class="cursor-pointer" [class.pointer-events-none]="isFirstPage()"
+          [class.opacity-50]="isFirstPage()" [attr.aria-disabled]="isFirstPage()" (click)="previousPage()" />
+      </li>
+
+      @for (page of pages(); track $index) {
+      <li hlmPaginationItem>
+        @if (page === '...') {
+        <hlm-pagination-ellipsis />
+        } @else {
+        <button hlmPaginationLink type="button" class="cursor-pointer" [isActive]="safeCurrentPage() === page"
+          [class.bg-primary]="safeCurrentPage() === page" [class.text-primary-foreground]="safeCurrentPage() === page"
+          [class.border-primary]="safeCurrentPage() === page" [class.hover:bg-primary/90]="safeCurrentPage() === page"
+          [class.hover:text-primary-foreground]="safeCurrentPage() === page" (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        }
+      </li>
+      }
+
+      <li hlmPaginationItem>
+        <hlm-pagination-next iconOnly="true" class="cursor-pointer" [class.pointer-events-none]="isLastPage()"
+          [class.opacity-50]="isLastPage()" [attr.aria-disabled]="isLastPage()" (click)="nextPage()" />
+      </li>
+    </ul>
+  </nav>
+</div>

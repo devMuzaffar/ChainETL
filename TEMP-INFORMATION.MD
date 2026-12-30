@@ -1,6 +1,12 @@
+Off-topic:
+
+Procore: A single platform for managing whole construction project. like total constractors, site teams, documents, architecture drawings, progress, communication, cost, etc. Anyone can use as Construction owner(admin), foremen, workers, etc. This one has chat feature like whatsapp you can export to this app!
+
+
+
 Ingest Screen (Main Screen):
 
-Dumping Ground. Filter, read, track, proceeds()
+Dumping Ground. Filter, read, track, proceeds(discovery page)
 
 1. Ingest / dumps all legal raw data into this screen from different sources(whatsapp, slack, procore, csv).
 2. Check File by SHA 256 Checksum to verify if its tempered or not
@@ -9,4 +15,20 @@ Dumping Ground. Filter, read, track, proceeds()
 5. Operations: Check errors, retry failed jobs and monitor progress
 
 Process: Upload -> File SHA-256 Check -> File Dedupe -> Content Extract -> Normalization -> Body SHA 256 Check -> Body Dedupe -> Validation -> Job COmplete
+
+
+
+Discovery Screen:
+
+View your processed dumped Documents. Filter search understand evidence and some risk. bulk pass the documents for export page.
+
+aka ECA (early case assessment) and evidence culling(removing weak, irrelevant records) workspace.
+
+decides what to forward to legal review or production.
+
+1. find evidence by search, filter(whatsapp, procore) (failed, pending)
+2. understand the evicence (Chats, documents)
+3. find or identify the risk  (Personal info, financial info) by indicators. Let the User know this contains the sensitive info or important document.
+4. Triage. Human review and mark(include, exclude, not reviewed) before export.
+
 

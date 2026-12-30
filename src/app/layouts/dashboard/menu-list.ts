@@ -34,6 +34,12 @@ export const NAV_GROUPS: NavGroup[] = [
         route: '/ingest',
         // permission: 'authenticated',
       },
+      {
+        icon: 'lucideFileSearch',
+        label: 'Discovery',
+        route: '/discovery',
+        // permission: 'authenticated',
+      },
     ],
   },
 ];

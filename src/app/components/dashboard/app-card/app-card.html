@@ -1,21 +1,21 @@
 <hlm-card class="h-full">
   @if (title() || subTitle()) {
-  <hlm-card-header>
-    <!-- Title -->
-    @if (title()) {
-    <h2 hlmCardTitle>{{ title() }}</h2>
-    }
+    <hlm-card-header>
+      <!-- Title -->
+      @if (title()) {
+        <h2 hlmCardTitle>{{ title() }}</h2>
+      }
 
-    <!-- Subtitle -->
-    @if (subTitle()) {
-    <p hlmCardDescription>{{ subTitle() }}</p>
-    }
+      <!-- Subtitle -->
+      @if (subTitle()) {
+        <p hlmCardDescription>{{ subTitle() }}</p>
+      }
 
-    <!-- Action slot: buttons, badges, custom components, or plain text -->
-    <div hlmCardAction class="empty:hidden my-auto">
-      <ng-content select="[cardAction]" />
-    </div>
-  </hlm-card-header>
+      <!-- Action slot: buttons, badges, custom components, or plain text -->
+      <div hlmCardAction class="empty:hidden">
+        <ng-content select="[cardAction]" />
+      </div>
+    </hlm-card-header>
   }
 
   <!-- Body -->
@@ -23,10 +23,12 @@
     <ng-content />
   </div>
 
-  <!-- Optional Footer -->
+  <!-- Footer -->
   @if (footer()) {
-  <hlm-card-footer class="py-2.5">
-    <p class="text-muted-foreground text-xs">{{ footer() }}</p>
-  </hlm-card-footer>
+    <hlm-card-footer class="py-2.5">
+      <p class="text-muted-foreground text-xs">{{ footer() }}</p>
+    </hlm-card-footer>
+  } @else {
+    <ng-content select="[cardFooter]" />
   }
 </hlm-card>

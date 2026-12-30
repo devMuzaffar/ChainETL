@@ -8,7 +8,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLayoutDashboard, lucideLogOut } from '@ng-icons/lucide';
+import { lucideFileSearch, lucideLayoutDashboard, lucideLogOut } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { AuthService } from '@app/core/auth/auth.service';
 import { NAV_GROUPS } from '@app/layouts/dashboard/menu-list';
@@ -16,7 +16,7 @@ import { NAV_GROUPS } from '@app/layouts/dashboard/menu-list';
 @Component({
   selector: 'app-sidebar',
   imports: [RouterLink, RouterLinkActive, NgIcon, HlmSidebarImports],
-  providers: [provideIcons({ lucideLayoutDashboard, lucideLogOut })],
+  providers: [provideIcons({ lucideFileSearch, lucideLayoutDashboard, lucideLogOut })],
   templateUrl: './sidebar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `

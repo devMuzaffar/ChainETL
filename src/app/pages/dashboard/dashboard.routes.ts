@@ -15,4 +15,9 @@ export const DASHBOARD_ROUTES: Routes = [
     title: 'Ingest — ChainETL',
     loadComponent: () => import('./ingest/ingest').then((m) => m.Ingest),
   },
+  {
+    path: 'discovery',
+    title: 'Discovery — ChainETL',
+    loadComponent: () => import('./discovery/discovery').then((m) => m.Discovery),
+  },
 ];

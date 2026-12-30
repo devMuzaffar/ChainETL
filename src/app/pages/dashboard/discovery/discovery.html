@@ -1,0 +1,123 @@
+<!-- Page Header -->
+<div>
+  <app-page-header title="Discovery" [subTitle]="headerSubtitle()">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="cursor-pointer"
+        [disabled]="filteredRecords().length === 0"
+        (click)="exportFilteredCsv()">
+        <ng-icon name="lucideDownload" />
+        Export CSV
+      </button>
+
+      <button
+        hlmBtn
+        type="button"
+        class="cursor-pointer"
+        [disabled]="includedCount() === 0"
+        (click)="sendToSchemaMapper()">
+        Send to Schema Mapper ({{ includedCount() }})
+        <ng-icon name="lucideArrowRight" />
+      </button>
+    </div>
+  </app-page-header>
+</div>
+
+<!-- Schema Mapper Notice -->
+@if (mapperNotice(); as notice) {
+  <div>
+    <hlm-alert class="bg-card border-border flex items-center justify-between gap-3">
+      <p hlmAlertDescription class="text-foreground text-xs">{{ notice }}</p>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-xs"
+        type="button"
+        class="shrink-0 cursor-pointer"
+        aria-label="Dismiss notice"
+        (click)="dismissMapperNotice()">
+        <ng-icon name="lucideX" />
+      </button>
+    </hlm-alert>
+  </div>
+}
+
+<!-- KPI 1: Handed-Off Datasets -->
+<div class="sm:col-span-6 xl:col-span-3">
+  <app-discovery-kpi-card
+    title="Handed-Off Datasets"
+    [value]="datasetCount()"
+    description="Unique completed ingest jobs"
+    icon="lucideDatabase"
+    iconClass="bg-secondary text-foreground" />
+</div>
+
+<!-- KPI 2: Normalized Records -->
+<div class="sm:col-span-6 xl:col-span-3">
+  <app-discovery-kpi-card
+    title="Normalized Records"
+    [value]="totalRecordsCount()"
+    description="Extracted items across active datasets"
+    icon="lucideFileText"
+    iconClass="bg-status-blue-soft text-status-blue" />
+</div>
+
+<!-- KPI 3: Risk Flags (PII / Priv) -->
+<div class="sm:col-span-6 xl:col-span-3">
+  <app-discovery-kpi-card
+    title="Risk Flags (PII / Priv)"
+    [value]="flaggedCount()"
+    description="Records with detected risk indicators"
+    icon="lucideShieldAlert"
+    iconClass="bg-destructive/10 text-destructive"
+    valueClass="text-destructive" />
+</div>
+
+<!-- KPI 4: Ready for Mapping -->
+<div class="sm:col-span-6 xl:col-span-3">
+  <app-discovery-kpi-card
+    title="Ready for Mapping"
+    [value]="includedCount()"
+    description="Included records queued for export"
+    icon="lucideCheckCircle2"
+    iconClass="bg-brand-accent/12 text-brand-accent"
+    valueClass="text-brand-accent" />
+</div>
+
+<!-- Filter & Toolbar Strip -->
+<div>
+  <app-discovery-filter-bar
+    [tabFilter]="tabFilter()"
+    [searchValue]="searchInputValue()"
+    [sourceFilter]="sourceFilter()"
+    [datasetFilter]="datasetFilter()"
+    [datasets]="datasets()"
+    (tabChanged)="setTabFilter($event)"
+    (searchChanged)="onSearchChange($event)"
+    (sourceChanged)="setSourceFilter($event)"
+    (datasetChanged)="setDatasetFilter($event)" />
+</div>
+
+<!-- Normalized Records Table & Inspection Sheet -->
+<div>
+  <app-discovery-record-table
+    [records]="filteredRecords()"
+    [selectedRecordId]="selectedRecordId()"
+    (inspectRequested)="inspectRecord($event)"
+    (triageChanged)="onTriageChange($event)"
+    (clearFiltersRequested)="clearFilters()" />
+
+  <!-- Inspection Drawer (CDK Overlay) -->
+  <app-record-inspection-sheet
+    [record]="selectedRecord()"
+    [canPrevious]="canPrevious()"
+    [canNext]="canNext()"
+    [positionLabel]="positionLabel()"
+    (closed)="closeInspectionSheet()"
+    (triageChanged)="onTriageChange($event)"
+    (previousRequested)="goToPreviousRecord()"
+    (nextRequested)="goToNextRecord()" />
+</div>

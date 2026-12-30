@@ -8,19 +8,6 @@
   </app-page-header>
 </div>
 
-<!-- Discovery Notice -->
-@if (discoveryNotice(); as notice) {
-<div>
-  <hlm-alert class="bg-card border-border flex items-center justify-between gap-3">
-    <p hlmAlertDescription class="text-foreground text-xs">{{ notice }}</p>
-    <button hlmBtn variant="ghost" size="icon-xs" type="button" class="shrink-0 cursor-pointer"
-      aria-label="Dismiss notice" (click)="dismissDiscoveryNotice()">
-      <ng-icon name="lucideX" />
-    </button>
-  </hlm-alert>
-</div>
-}
-
 <!-- KPI 1: In Queue / Processing -->
 <div class="sm:col-span-6 lg:col-span-3">
   <app-ingest-kpi-card title="In Queue / Processing" [value]="inQueueCount()"

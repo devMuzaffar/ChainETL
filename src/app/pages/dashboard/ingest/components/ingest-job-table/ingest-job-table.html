@@ -1,8 +1,6 @@
 <app-card title="Active Ingestion Pipeline" subTitle="SHA-256 custody baseline hashing and dual-stage deduplication.">
-  <!-- Count Badge -->
-  <span cardAction hlmBadge variant="secondary" class="tabular-nums">
-    {{ jobs().length }} shown
-  </span>
+  <!-- Rows Per Page Action -->
+  <app-rows-per-page cardAction [value]="pageSize()" (valueChange)="onPageSizeChange($event)" />
 
   @if (jobs().length === 0) {
   <!-- Empty State -->
@@ -41,7 +39,7 @@
       </thead>
 
       <tbody hlmTBody>
-        @for (job of jobs(); track job.id) {
+        @for (job of paginatedJobs(); track job.id) {
         <tr hlmTr class="text-foreground cursor-pointer" [class.bg-muted/50]="selectedJobId() === job.id"
           [attr.data-state]="selectedJobId() === job.id ? 'selected' : null" (click)="inspectRequested.emit(job.id)">
           <!-- Job ID -->
@@ -173,5 +171,15 @@
       </tbody>
     </table>
   </div>
+
+  <!-- Pagination Footer -->
+  @if (jobs().length > 0) {
+  <hlm-card-footer class="block bg-transparent p-0">
+    <app-table-pagination [totalItems]="jobs().length" [shownCount]="paginatedJobs().length" [pageSize]="pageSize()"
+      [(currentPage)]="currentPage" ariaLabel="Ingestion jobs pagination" />
+  </hlm-card-footer>
   }
+  }
+
+
 </app-card>

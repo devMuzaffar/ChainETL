@@ -1,0 +1,17 @@
+<!-- Label -->
+<span class="text-muted-foreground text-xs">Show</span>
+
+<!-- Page Size Select -->
+<hlm-select
+  [value]="value()"
+  [itemToString]="itemToString"
+  (valueChange)="onValueChange($event)">
+  <hlm-select-trigger size="sm" class="w-24" aria-label="Rows per page">
+    <hlm-select-value />
+  </hlm-select-trigger>
+  <hlm-select-content *hlmSelectPortal>
+    @for (size of options(); track size) {
+      <hlm-select-item [value]="size">{{ size }} rows</hlm-select-item>
+    }
+  </hlm-select-content>
+</hlm-select>

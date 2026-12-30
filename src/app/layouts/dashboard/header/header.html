@@ -1,11 +1,17 @@
 <header class="border-border bg-card flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4">
-  <!-- Left: Sidebar Trigger + Workspace Title -->
+  <!-- Left: Sidebar Trigger + Breadcrumb -->
   <div class="flex min-w-0 items-center gap-2.5">
     <button hlmSidebarTrigger class="shrink-0 cursor-pointer"></button>
 
     <hlm-separator orientation="vertical" class="hidden h-6 sm:inline-flex" />
 
-    <span class="text-foreground truncate text-sm font-medium">Dashboard</span>
+    <div class="flex min-w-0 items-center gap-1.5 text-sm">
+      <span class="text-muted-foreground font-medium">Dashboard</span>
+      @if (pageLabel()) {
+        <span class="text-muted-foreground" aria-hidden="true">/</span>
+        <span class="text-foreground truncate font-medium">{{ pageLabel() }}</span>
+      }
+    </div>
   </div>
 
   <!-- Right: Active Session -->
@@ -15,7 +21,5 @@
       <ng-icon name="lucideUser" class="text-muted-foreground size-3.5" />
       <span class="max-w-44 truncate">{{ userEmail() }}</span>
     </div>
-
-
   </div>
 </header>

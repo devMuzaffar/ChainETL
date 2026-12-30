@@ -6,7 +6,8 @@
    for uploaded files and simulated connector pulls for demos.
 */
 
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   DemoJobOptions,
   IngestJob,
@@ -14,6 +15,7 @@ import {
   IngestStage,
   StageStep,
 } from '@app/core/models/ingest.models';
+import { DiscoveryStore } from '@app/core/stores/discovery.store';
 import {
   INGEST_STAGES,
   buildInitialSteps,
@@ -29,10 +31,11 @@ import {
 @Injectable({ providedIn: 'root' })
 export class IngestStore {
   // State
+  private readonly router = inject(Router);
+  private readonly discoveryStore = inject(DiscoveryStore);
   private readonly _jobs = signal<IngestJob[]>(SEED_INGEST_JOBS.map((job) => ({ ...job, steps: [...job.steps] })));
   private readonly _selectedJobId = signal<string | null>(null);
   private readonly _isRefreshing = signal(false);
-  private readonly _discoveryNotice = signal<string | null>(null);
   private nextJobNumber = 2407;
   private demoPullCounter = 0;
 
@@ -40,7 +43,6 @@ export class IngestStore {
   readonly jobs = this._jobs.asReadonly();
   readonly selectedJobId = this._selectedJobId.asReadonly();
   readonly isRefreshing = this._isRefreshing.asReadonly();
-  readonly discoveryNotice = this._discoveryNotice.asReadonly();
 
   readonly totalCount = computed(() => this._jobs().length);
   readonly inQueueCount = computed(
@@ -62,15 +64,13 @@ export class IngestStore {
     this._selectedJobId.set(jobId);
   }
 
-  clearDiscoveryNotice(): void {
-    this._discoveryNotice.set(null);
-  }
-
   proceedToDiscovery(job: IngestJob): void {
     if (!job.readyForDiscovery) return;
-    this._discoveryNotice.set(
-      `Queued ${job.id} (${job.fileName}) for Discovery Portal. The discovery route is not wired yet.`,
-    );
+    this.discoveryStore.ingestJobToDiscovery(job);
+    this._selectedJobId.set(null);
+    void this.router.navigate(['/discovery'], {
+      queryParams: { jobId: job.id },
+    });
   }
 
   async refreshQueue(): Promise<void> {

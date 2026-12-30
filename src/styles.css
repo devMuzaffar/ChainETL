@@ -13,6 +13,8 @@
   --color-status-amber-soft: var(--status-amber-soft);
   --color-status-orange: var(--status-orange);
   --color-status-orange-soft: var(--status-orange-soft);
+  --color-status-blue: var(--status-blue);
+  --color-status-blue-soft: var(--status-blue-soft);
 }
 
 /* Light theme */
@@ -59,6 +61,8 @@
   --status-amber-soft: #FBF4E6;
   --status-orange: #9A4A1C;
   --status-orange-soft: #FDEFE7;
+  --status-blue: #2B5B84;
+  --status-blue-soft: #EDF3F9;
 
   --destructive: oklch(0.577 0.245 27.325);
 
@@ -120,6 +124,8 @@
   --status-amber-soft: oklch(0.29 0.05 75);
   --status-orange: #E89A6C;
   --status-orange-soft: oklch(0.29 0.06 45);
+  --status-blue: #7AB0DF;
+  --status-blue-soft: oklch(0.27 0.05 245);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);

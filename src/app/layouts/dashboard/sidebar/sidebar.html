@@ -3,9 +3,7 @@
   <ul hlmSidebarMenu>
     <li hlmSidebarMenuItem>
       <a hlmSidebarMenuButton routerLink="/ingest" size="lg" tooltip="ChainETL">
-        <img
-          src="logo.png"
-          alt="ChainETL"
+        <img src="logo.png" alt="ChainETL"
           class="border-sidebar-border size-8 shrink-0 rounded-md border object-cover" />
         <div class="grid flex-1 text-left text-sm leading-tight">
           <span class="text-sidebar-primary truncate font-semibold">ChainETL</span>
@@ -24,12 +22,14 @@
   <div hlmSidebarGroup>
     <div hlmSidebarGroupLabel>{{ group.label }}</div>
     <div hlmSidebarGroupContent>
-      <ul hlmSidebarMenu>
+      <ul hlmSidebarMenu class="space-y-1">
         @for (item of group.items; track item.route) {
         <li hlmSidebarMenuItem>
           <a hlmSidebarMenuButton [routerLink]="item.route" routerLinkActive #rla="routerLinkActive"
             [routerLinkActiveOptions]="{ exact: item.route === '/' }" [isActive]="rla.isActive" [tooltip]="item.label">
+            <!-- Icon -->
             <ng-icon [name]="item.icon" />
+            <!-- Text -->
             <span>{{ item.label }}</span>
           </a>
           @if (item.badge) {

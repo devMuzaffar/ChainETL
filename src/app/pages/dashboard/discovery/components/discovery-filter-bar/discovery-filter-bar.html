@@ -1,0 +1,60 @@
+<app-card>
+  <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+    <!-- Left: Search Input -->
+    <div class="relative w-full xl:max-w-md">
+      <ng-icon name="lucideSearch"
+        class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[length:--spacing(4)]" />
+      <input hlmInput type="search" placeholder="Search content, custodians, record IDs..."
+        aria-label="Search discovery records" class="ps-8" [value]="searchValue()" (input)="onSearchInput($event)" />
+    </div>
+
+    <!-- Right: Status, Source, Dataset Selects & Clear -->
+    <div class="grid w-full grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center xl:w-auto xl:flex-nowrap">
+      <!-- Status / Triage Select -->
+      <hlm-select class="w-full sm:w-40" [value]="tabFilter()" [itemToString]="tabItemToString"
+        (valueChange)="onTabChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by status">
+          <hlm-select-value placeholder="All statuses" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of tabOptions; track option.value) {
+          <hlm-select-item [value]="option.value">
+            {{ option.value === 'ALL' ? 'All statuses' : option.label }}
+          </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+
+      <!-- Source Select -->
+      <hlm-select class="w-full sm:w-40" [value]="sourceFilter()" [itemToString]="sourceItemToString"
+        (valueChange)="onSourceChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by source">
+          <hlm-select-value placeholder="All sources" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of sourceOptions; track option.value) {
+          <hlm-select-item [value]="option.value">
+            {{ option.label }}
+          </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+
+      <!-- Dataset Select -->
+      <hlm-select class="w-full sm:w-58" [value]="datasetFilter()" [itemToString]="datasetItemToString"
+        (valueChange)="onDatasetChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by dataset">
+          <hlm-select-value placeholder="All datasets" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          <hlm-select-item value="ALL">All datasets</hlm-select-item>
+          @for (dataset of datasets(); track dataset.jobId) {
+          <hlm-select-item [value]="dataset.jobId">
+            <span class="truncate">{{ dataset.fileName }}</span>
+          </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+  </div>
+</app-card>

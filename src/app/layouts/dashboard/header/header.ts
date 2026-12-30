@@ -1,23 +1,30 @@
 /*
    Header
 
-   Dashboard top bar containing the Spartan sidebar toggle trigger, workspace
-   label, and signed-in session badge with sign-out action.
+   Dashboard top bar containing the Spartan sidebar toggle trigger, dynamic
+   route breadcrumb label, and signed-in session badge.
 */
 
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLogOut, lucideUser } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { lucideUser } from '@ng-icons/lucide';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { AuthService } from '@app/core/auth/auth.service';
 
+// Constants
+const ROUTE_LABELS: Readonly<Record<string, string>> = {
+  '/ingest': 'Ingest',
+  '/discovery': 'Discovery',
+};
+
 @Component({
   selector: 'app-header',
-  imports: [NgIcon, HlmButtonImports, HlmSeparatorImports, HlmSidebarImports],
-  providers: [provideIcons({ lucideUser, lucideLogOut })],
+  imports: [NgIcon, HlmSeparatorImports, HlmSidebarImports],
+  providers: [provideIcons({ lucideUser })],
   templateUrl: './header.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -26,11 +33,20 @@ export class Header {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  // Derived
   readonly userEmail = computed(() => this.authService.userEmail() ?? 'Demo session');
 
-  // Handlers
-  onLogout(): void {
-    this.authService.logout();
-    void this.router.navigate(['/auth/login']);
-  }
+  readonly pageLabel = computed(() => {
+    const cleanPath = this.currentUrl().split('?')[0]?.split('#')[0] ?? '';
+    return ROUTE_LABELS[cleanPath] ?? '';
+  });
 }

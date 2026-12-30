@@ -1,0 +1,340 @@
+<hlm-sheet side="right" [state]="sheetState()" (stateChanged)="onStateChanged($event)">
+  <hlm-sheet-content
+    *hlmSheetPortal="let ctx"
+    class="flex h-full max-h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl data-[side=right]:sm:max-w-2xl">
+    @if (record(); as current) {
+      <!-- Fixed Drawer Header -->
+      <hlm-sheet-header class="border-border shrink-0 border-b px-6 pt-5 pb-4 pe-12">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 hlmSheetTitle class="text-foreground truncate text-base font-semibold tracking-tight">
+            {{ headerTitle() }}
+          </h2>
+          <span hlmBadge variant="outline" [class]="triageBadgeClass(current.triageStatus)">
+            {{ triageBadgeLabel(current.triageStatus) }}
+          </span>
+        </div>
+        <p hlmSheetDescription class="truncate text-xs">
+          {{ headerSubtitle() }}
+        </p>
+      </hlm-sheet-header>
+
+      <!-- Scrollable Tabbed Body -->
+      <hlm-tabs tab="content" class="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">
+        <!-- Tab Bar -->
+        <div class="border-border bg-card shrink-0 border-b px-6 py-2.5">
+          <hlm-tabs-list class="overflow-hidden" aria-label="Record inspection sections">
+            <button hlmTabsTrigger="content" type="button" class="cursor-pointer px-3 text-xs">
+              {{ primaryTabLabel() }}
+            </button>
+            <button hlmTabsTrigger="details" type="button" class="cursor-pointer px-3 text-xs">
+              Details &amp; Custody
+            </button>
+          </hlm-tabs-list>
+        </div>
+
+        <!-- Tab 1: Conversation / Content -->
+        <div #chatScrollContainer hlmTabsContent="content" class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+          @if (isChatSource() && current.messages?.length) {
+            <!-- Date Divider -->
+            <div class="mb-5 flex items-center gap-3">
+              <div class="bg-border h-px flex-1"></div>
+              <span class="bg-secondary text-muted-foreground rounded-full px-3 py-0.5 text-[11px] font-medium">
+                {{ current.dateRange }}
+              </span>
+              <div class="bg-border h-px flex-1"></div>
+            </div>
+
+            <!-- Chat Timeline -->
+            <div class="flex flex-col gap-4">
+              @for (message of current.messages; track message.id) {
+                <article
+                  [attr.data-flagged]="message.isFlagged ? 'true' : null"
+                  class="flex items-start gap-3 rounded-lg p-3 transition-colors"
+                  [class]="
+                    message.isFlagged
+                      ? 'border-l-destructive bg-destructive/5 border-l-2'
+                      : 'bg-muted/35'
+                  ">
+                  <!-- Sender Avatar -->
+                  <div
+                    class="bg-secondary text-foreground border-border flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold">
+                    {{ message.initials }}
+                  </div>
+
+                  <!-- Message Body -->
+                  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="text-foreground text-xs font-semibold">{{ message.sender }}</span>
+                        @if (message.isFlagged) {
+                          <span hlmBadge variant="destructive" class="h-4 px-1.5 text-[10px]">
+                            Flagged
+                          </span>
+                        }
+                      </div>
+                      <span class="text-muted-foreground text-[11px] tabular-nums">
+                        {{ message.timestamp }}
+                      </span>
+                    </div>
+
+                    <p class="text-foreground text-sm leading-relaxed">
+                      @for (segment of highlightSegments(message.text); track $index) {
+                        @if (segment.flagType) {
+                          <mark [class]="highlightClass(segment.flagType)">{{ segment.text }}</mark>
+                        } @else {
+                          <span>{{ segment.text }}</span>
+                        }
+                      }
+                    </p>
+
+                    <!-- Inline Message Attachments -->
+                    @if (message.attachments?.length) {
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        @for (att of message.attachments; track att.name) {
+                          <div
+                            class="border-border bg-card inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs">
+                            <ng-icon name="lucidePaperclip" class="text-muted-foreground shrink-0" />
+                            <span class="text-foreground font-medium">{{ att.name }}</span>
+                            <span class="text-muted-foreground tabular-nums">{{ att.sizeLabel }}</span>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <!-- Document View (Procore / CSV) -->
+            <div class="flex flex-col gap-5">
+              @if (current.structuredFields?.length) {
+                <section class="flex flex-col gap-2.5">
+                  <h3 class="text-foreground text-xs font-semibold">Structured Fields</h3>
+                  <div class="grid gap-2.5 sm:grid-cols-2">
+                    @for (field of current.structuredFields; track field.label) {
+                      <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border px-3 py-2">
+                        <span class="text-muted-foreground text-[11px]">{{ field.label }}</span>
+                        <span class="text-foreground truncate text-xs font-medium">{{ field.value }}</span>
+                      </div>
+                    }
+                  </div>
+                </section>
+              }
+
+              <!-- Normalized Text with Safe Risk Highlighting -->
+              <section class="flex flex-col gap-2.5">
+                <h3 class="text-foreground text-xs font-semibold">Normalized Content</h3>
+                <div
+                  class="bg-muted/40 border-border text-foreground rounded-md border p-4 text-sm leading-relaxed whitespace-pre-wrap">
+                  @for (segment of contentSegments(); track $index) {
+                    @if (segment.flagType) {
+                      <mark [class]="highlightClass(segment.flagType)">{{ segment.text }}</mark>
+                    } @else {
+                      <span>{{ segment.text }}</span>
+                    }
+                  }
+                </div>
+              </section>
+
+              <!-- Attachment List -->
+              <section class="flex flex-col gap-2.5">
+                <h3 class="text-foreground text-xs font-semibold">Attachments</h3>
+                @if (current.attachments.length === 0) {
+                  <p class="text-muted-foreground text-xs">No attachments linked to this record.</p>
+                } @else {
+                  <div class="flex flex-col gap-2">
+                    @for (att of current.attachments; track att.id) {
+                      <div
+                        class="border-border bg-card flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
+                        <div class="flex min-w-0 items-center gap-2">
+                          <ng-icon name="lucidePaperclip" class="text-muted-foreground shrink-0" />
+                          <span class="text-foreground truncate font-medium">{{ att.name }}</span>
+                        </div>
+                        <span class="text-muted-foreground shrink-0 tabular-nums">{{ att.sizeLabel }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </section>
+            </div>
+          }
+        </div>
+
+        <!-- Tab 2: Details & Custody -->
+        <div hlmTabsContent="details" class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+          <div class="flex flex-col gap-6">
+            <!-- Deduplicated Metadata Grid -->
+            <section class="flex flex-col gap-3">
+              <h3 class="text-foreground text-xs font-semibold">Thread &amp; Record Metadata</h3>
+              <div class="grid gap-2.5 sm:grid-cols-2">
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                  <span class="text-muted-foreground text-[11px]">Thread ID</span>
+                  <span class="text-foreground font-mono text-xs font-medium">{{ current.threadId }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                  <span class="text-muted-foreground text-[11px]">Source</span>
+                  <span class="text-foreground text-xs font-medium">{{ sourceLabel() }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                  <span class="text-muted-foreground text-[11px]">Custodian</span>
+                  <span class="text-foreground text-xs font-medium">{{ current.custodian }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                  <span class="text-muted-foreground text-[11px]">Messages</span>
+                  <span class="text-foreground text-xs font-medium tabular-nums">{{ current.messageCount }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                  <span class="text-muted-foreground text-[11px]">Date Range</span>
+                  <span class="text-foreground text-xs font-medium">{{ current.dateRange }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                  <span class="text-muted-foreground text-[11px]">Total Attachments</span>
+                  <span class="text-foreground text-xs font-medium tabular-nums">{{ attachmentSummary() }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3 sm:col-span-2">
+                  <span class="text-muted-foreground text-[11px]">Participants</span>
+                  <span class="text-foreground text-xs font-medium leading-relaxed">
+                    {{ participantsSummary() }}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <hlm-separator />
+
+            <!-- Detected Risk Flags -->
+            <section class="flex flex-col gap-2.5">
+              <h3 class="text-foreground text-xs font-semibold">Detected Risk Flags</h3>
+              @if (current.flags.length === 0) {
+                <p class="text-muted-foreground border-border bg-muted/30 rounded-md border px-3 py-2.5 text-xs">
+                  No PII, privilege, or financial flags detected.
+                </p>
+              } @else {
+                <div class="flex flex-col gap-2">
+                  @for (flag of current.flags; track flag.type + '-' + flag.matchedText) {
+                    <div class="border-border bg-card flex items-center justify-between gap-2 rounded-md border px-3 py-2">
+                      <div class="flex min-w-0 items-center gap-2">
+                        <span
+                          hlmBadge
+                          [variant]="flag.type === 'PRIVILEGE' ? 'destructive' : 'outline'"
+                          [class]="flagBadgeClass(flag.type)">
+                          {{ displayFlagLabel(flag.type) }}
+                        </span>
+                        <span class="text-foreground truncate text-xs">{{ flag.matchedText }}</span>
+                      </div>
+                      <span class="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+                        {{ confidencePercent(flag.confidence) }}%
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+
+            <hlm-separator />
+
+            <!-- Demoted Custody Provenance Block -->
+            <section class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-muted-foreground text-xs font-medium">Custody Provenance</h3>
+                <span class="text-brand-accent inline-flex items-center gap-1 text-xs font-medium">
+                  <ng-icon name="lucideShieldCheck" />
+                  Linked to Ingest
+                </span>
+              </div>
+
+              <div class="border-border bg-muted/40 flex flex-col gap-2 rounded-md border p-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-muted-foreground">Source Job</span>
+                  <span class="text-foreground font-mono font-medium">{{ current.jobId }}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-muted-foreground">Body SHA-256</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-foreground font-mono">{{ truncatedBodyHash() }}</span>
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      class="cursor-pointer"
+                      aria-label="Copy Body SHA-256"
+                      [disabled]="!current.bodyHash"
+                      (click)="copyBodyHash()">
+                      <ng-icon [name]="hashCopied() ? 'lucideCheck' : 'lucideCopy'" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </hlm-tabs>
+
+      <!-- Sticky Footer -->
+      <hlm-sheet-footer class="border-border bg-card shrink-0 flex-row flex-wrap items-center justify-between gap-3 border-t px-6 py-3.5">
+        <!-- Left: Quick Triage -->
+        <div class="flex items-center gap-2">
+          <button
+            hlmBtn
+            size="sm"
+            type="button"
+            class="cursor-pointer"
+            [variant]="current.triageStatus === 'INCLUDED' ? 'default' : 'outline'"
+            [class.bg-brand-accent]="current.triageStatus === 'INCLUDED'"
+            [class.text-brand-accent-foreground]="current.triageStatus === 'INCLUDED'"
+            [attr.aria-pressed]="current.triageStatus === 'INCLUDED'"
+            (click)="setTriage('INCLUDED')">
+            <ng-icon name="lucideCheck" />
+            Include
+          </button>
+
+          <button
+            hlmBtn
+            size="sm"
+            type="button"
+            class="cursor-pointer"
+            [variant]="current.triageStatus === 'EXCLUDED' ? 'secondary' : 'outline'"
+            [attr.aria-pressed]="current.triageStatus === 'EXCLUDED'"
+            (click)="setTriage('EXCLUDED')">
+            <ng-icon name="lucideBan" />
+            Exclude
+          </button>
+        </div>
+
+        <!-- Right: Record Navigation -->
+        <div class="flex items-center gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="cursor-pointer"
+            [disabled]="!canPrevious()"
+            (click)="previousRequested.emit()">
+            <ng-icon name="lucideChevronLeft" />
+            Previous
+          </button>
+
+          @if (positionLabel()) {
+            <span class="text-muted-foreground min-w-12 text-center text-xs tabular-nums">
+              {{ positionLabel() }}
+            </span>
+          }
+
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="cursor-pointer"
+            [disabled]="!canNext()"
+            (click)="nextRequested.emit()">
+            Next
+            <ng-icon name="lucideChevronRight" />
+          </button>
+        </div>
+      </hlm-sheet-footer>
+    }
+  </hlm-sheet-content>
+</hlm-sheet>

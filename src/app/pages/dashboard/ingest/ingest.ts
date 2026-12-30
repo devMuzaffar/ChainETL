@@ -16,7 +16,6 @@ import {
   lucideCopy,
   lucideFileDiff,
   lucidePlus,
-  lucideX,
 } from '@ng-icons/lucide';
 import { PageHeader } from '@app/components/dashboard/page-header/page-header';
 import { IngestJob } from '@app/core/models/ingest.models';
@@ -31,7 +30,6 @@ import { IngestJobTable } from '@app/pages/dashboard/ingest/components/ingest-jo
 import { IngestKpiCard } from '@app/pages/dashboard/ingest/components/ingest-kpi-card/ingest-kpi-card';
 import { JobInspectionSheet } from '@app/pages/dashboard/ingest/components/job-inspection-sheet/job-inspection-sheet';
 import { SourceFilter, StatusFilter } from '@app/pages/dashboard/ingest/data/ingest.data';
-import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 @Component({
@@ -44,7 +42,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
     IngestJobTable,
     JobInspectionSheet,
     IngestDataDialog,
-    HlmAlertImports,
     HlmButtonImports,
   ],
   providers: [
@@ -54,7 +51,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
       lucideCopy,
       lucideFileDiff,
       lucidePlus,
-      lucideX,
     }),
   ],
   templateUrl: './ingest.html',
@@ -77,7 +73,6 @@ export class Ingest {
   readonly selectedJob = this.store.selectedJob;
   readonly selectedJobId = this.store.selectedJobId;
   readonly isRefreshing = this.store.isRefreshing;
-  readonly discoveryNotice = this.store.discoveryNotice;
 
   readonly inQueueCount = this.store.inQueueCount;
   readonly failedCount = this.store.failedCount;
@@ -168,10 +163,6 @@ export class Ingest {
 
   proceedJob(job: IngestJob): void {
     this.store.proceedToDiscovery(job);
-  }
-
-  dismissDiscoveryNotice(): void {
-    this.store.clearDiscoveryNotice();
   }
 
   onRefresh(): void {
