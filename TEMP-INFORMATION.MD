@@ -32,3 +32,5 @@ decides what to forward to legal review or production.
 4. Triage. Human review and mark(include, exclude, not reviewed) before export.
 
 
+Constructor:
+

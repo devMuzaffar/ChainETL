@@ -1,26 +1,15 @@
-<om-dark-veil
-  class="auth-veil"
-  [hueShift]="215"
-  [noiseIntensity]="0.03"
-  [scanlineIntensity]="0"
-  [scanlineFrequency]="0"
-  [warpAmount]="0.12"
-  [speed]="0.35"
-  [resolutionScale]="1">
+<om-dark-veil class="auth-veil" [hueShift]="215" [noiseIntensity]="0.03" [scanlineIntensity]="1" [scanlineFrequency]="0"
+  [warpAmount]="1.12" [speed]="1.85" [resolutionScale]="1">
   <!-- Theme Tint Scrim -->
-  <div
-    class="from-sidebar/85 via-sidebar/60 to-sidebar-accent/40 pointer-events-none fixed inset-0 bg-linear-to-tr">
+  <div class="from-sidebar/85 via-sidebar/60 to-sidebar-accent/40 pointer-events-none fixed inset-0 bg-linear-to-tr">
   </div>
 
   <!-- Shell Container -->
   <div class="relative z-10 flex min-h-screen w-full flex-col">
     <!-- Top Brand Bar -->
-    <header
-      class="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
+    <header class="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
       <div class="flex items-center gap-2.5">
-        <img
-          src="logo.png"
-          alt="ChainETL"
+        <img src="logo.png" alt="ChainETL"
           class="border-sidebar-border size-8 shrink-0 rounded-md border object-cover" />
         <span class="text-sidebar-primary text-sm font-semibold tracking-tight">ChainETL</span>
       </div>
@@ -30,10 +19,8 @@
     </header>
 
     <!-- Main Stage -->
-    <main
-      class="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 py-8 sm:px-10">
-      <div
-        class="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
+    <main class="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 py-8 sm:px-10">
+      <div class="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
         <!-- Routed Auth Form -->
         <section class="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
           <router-outlet />
