@@ -1,85 +1,63 @@
 <app-card>
-  <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-    <!-- Search & Select Filters -->
-    <div class="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
-      <!-- Search Input -->
-      <div class="relative w-full sm:flex-1 lg:max-w-md">
-        <ng-icon
-          name="lucideSearch"
-          class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[length:--spacing(4)]" />
-        <input
-          hlmInput
-          type="search"
-          placeholder="Search files, jobs, hashes..."
-          aria-label="Search ingestion jobs"
-          class="ps-8"
-          [value]="searchValue()"
-          (input)="onSearchInput($event)" />
-      </div>
-
-      <!-- Selects Group -->
-      <div class="grid w-full grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
-        <!-- Source Select -->
-        <hlm-select
-          class="w-full sm:w-40"
-          [value]="sourceFilter()"
-          [itemToString]="sourceItemToString"
-          (valueChange)="onSourceChange($event)">
-          <hlm-select-trigger class="w-full" aria-label="Filter by source">
-            <hlm-select-value placeholder="All sources" />
-          </hlm-select-trigger>
-          <hlm-select-content *hlmSelectPortal>
-            @for (option of sourceOptions; track option.value) {
-              <hlm-select-item [value]="option.value">
-                {{ option.value === 'ALL' ? 'All sources' : option.label }}
-              </hlm-select-item>
-            }
-          </hlm-select-content>
-        </hlm-select>
-
-        <!-- Status Select -->
-        <hlm-select
-          class="w-full sm:w-40"
-          [value]="statusFilter()"
-          [itemToString]="statusItemToString"
-          (valueChange)="onStatusChange($event)">
-          <hlm-select-trigger class="w-full" aria-label="Filter by status">
-            <hlm-select-value placeholder="All statuses" />
-          </hlm-select-trigger>
-          <hlm-select-content *hlmSelectPortal>
-            @for (option of statusOptions; track option.value) {
-              <hlm-select-item [value]="option.value">
-                {{ option.value === 'ALL' ? 'All statuses' : option.label }}
-              </hlm-select-item>
-            }
-          </hlm-select-content>
-        </hlm-select>
-      </div>
+  <div class="grid grid-cols-12 items-center gap-2.5 xl:grid-cols-24 xl:gap-2">
+    <!-- Search Input (xs: 12 cols, desktop: 12/24 = 6 cols) -->
+    <div class="relative col-span-12 w-full xl:col-span-12">
+      <ng-icon name="lucideSearch"
+        class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[length:--spacing(4)]" />
+      <input hlmInput type="search" placeholder="Search files, jobs, hashes..." aria-label="Search ingestion jobs"
+        class="w-full ps-8" [value]="searchValue()" (input)="onSearchInput($event)" />
     </div>
 
-    <!-- Right Actions -->
-    <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center sm:justify-end">
-      <button
-        hlmBtn
-        variant="outline"
-        type="button"
-        class="w-full cursor-pointer sm:w-auto"
-        [disabled]="isRefreshing()"
+    <!-- Source Select (xs: 12 cols, desktop: 3/24 = 1.5 cols) -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3 xl:col-span-3">
+      <hlm-select class="w-full" [value]="sourceFilter()" [itemToString]="sourceItemToString"
+        (valueChange)="onSourceChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by source">
+          <hlm-select-value placeholder="All sources" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of sourceOptions; track option.value) {
+          <hlm-select-item [value]="option.value">
+            {{ option.value === 'ALL' ? 'All sources' : option.label }}
+          </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+
+    <!-- Status Select (xs: 12 cols, desktop: 3/24 = 1.5 cols) -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3 xl:col-span-3">
+      <hlm-select class="w-full" [value]="statusFilter()" [itemToString]="statusItemToString"
+        (valueChange)="onStatusChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by status">
+          <hlm-select-value placeholder="All statuses" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of statusOptions; track option.value) {
+          <hlm-select-item [value]="option.value">
+            {{ option.value === 'ALL' ? 'All statuses' : option.label }}
+          </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+
+    <!-- Refresh Button (xs: 12 cols, desktop: 3/24 = 1.5 cols) -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3 xl:col-span-3">
+      <button hlmBtn variant="outline" type="button" class="w-full cursor-pointer" [disabled]="isRefreshing()"
         (click)="refreshRequested.emit()">
         @if (isRefreshing()) {
-          <hlm-spinner class="text-[length:--spacing(3.5)]" />
+        <hlm-spinner class="text-[--spacing(3.5)]" />
         } @else {
-          <ng-icon name="lucideRefreshCw" />
+        <ng-icon name="lucideRefreshCw" />
         }
         Refresh
       </button>
+    </div>
 
-      <button
-        hlmBtn
-        variant="outline"
-        type="button"
-        class="w-full cursor-pointer sm:w-auto"
-        [disabled]="!canExport()"
+    <!-- Export CSV Button (xs: 12 cols, desktop: 3/24 = 1.5 cols) -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3 xl:col-span-3">
+      <button hlmBtn variant="outline" type="button" class="w-full cursor-pointer" [disabled]="!canExport()"
         (click)="exportRequested.emit()">
         <ng-icon name="lucideDownload" />
         Export CSV

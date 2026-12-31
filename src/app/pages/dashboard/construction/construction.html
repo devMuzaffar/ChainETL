@@ -1,0 +1,60 @@
+<!-- Zone 1: Page Header -->
+<div>
+  <app-page-header
+    title="Construction"
+    subTitle="Structured Procore & Primavera P6 records preserved as defensible File-Triplets.">
+    <button
+      hlmBtn
+      type="button"
+      class="cursor-pointer"
+      [disabled]="exportCount() === 0"
+      (click)="proceedToExport()">
+      Export Selected ({{ exportCount() }})
+    </button>
+  </app-page-header>
+</div>
+
+<!-- Export Notice -->
+@if (exportNotice(); as notice) {
+  <div>
+    <hlm-alert class="bg-card border-border flex items-center justify-between gap-3">
+      <p hlmAlertDescription class="text-foreground text-xs">{{ notice }}</p>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-xs"
+        type="button"
+        class="shrink-0 cursor-pointer"
+        aria-label="Dismiss notice"
+        (click)="dismissExportNotice()">
+        <ng-icon name="lucideX" />
+      </button>
+    </hlm-alert>
+  </div>
+}
+
+<!-- Zone 2: Left Pane — Record List -->
+<div class="lg:col-span-4">
+  <app-construction-record-list
+    [records]="filteredRecords()"
+    [selectedRecordId]="selectedRecordId()"
+    [searchValue]="searchInputValue()"
+    [sourceFilter]="sourceFilter()"
+    [typeFilter]="typeFilter()"
+    [exportCount]="exportCount()"
+    (searchChanged)="onSearchChange($event)"
+    (sourceChanged)="setSourceFilter($event)"
+    (typeChanged)="setTypeFilter($event)"
+    (recordSelected)="selectRecord($event)"
+    (exportToggled)="toggleExport($event)"
+    (clearFiltersRequested)="clearFilters()" />
+</div>
+
+<!-- Zone 3: Right Pane — File-Triplet Inspector -->
+<div class="lg:col-span-8">
+  <app-construction-triplet-inspector
+    [record]="selectedRecord()"
+    (exportToggled)="toggleExport($event)"
+    (verifyIntegrityRequested)="verifyIntegrity($event)"
+    (toggleTamperRequested)="toggleSimulateTamper($event)" />
+</div>

@@ -1,12 +1,19 @@
 <!-- Label -->
-<span class="text-muted-foreground text-xs">Show</span>
+@if (showLabel()) {
+  <span class="text-muted-foreground text-xs">Show</span>
+}
 
 <!-- Page Size Select -->
 <hlm-select
+  [class]="compact() ? 'w-full' : ''"
   [value]="value()"
   [itemToString]="itemToString"
   (valueChange)="onValueChange($event)">
-  <hlm-select-trigger size="sm" class="w-24" aria-label="Rows per page">
+  <hlm-select-trigger
+    [size]="compact() ? 'default' : 'sm'"
+    [class]="compact() ? 'w-16' : 'w-24'"
+    [attr.title]="compact() ? 'Rows per page' : null"
+    aria-label="Rows per page">
     <hlm-select-value />
   </hlm-select-trigger>
   <hlm-select-content *hlmSelectPortal>

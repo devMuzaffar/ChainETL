@@ -1,0 +1,171 @@
+<hlm-card class="flex h-[calc(100vh-12.5rem)] min-h-[630px] flex-col gap-0 overflow-hidden p-0">
+  <!-- Sticky Filter Header -->
+  <div class="border-border flex shrink-0 flex-col gap-2.5 border-b p-3">
+    <!-- Search Input -->
+    <div class="relative w-full">
+      <ng-icon
+        name="lucideSearch"
+        class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[length:--spacing(4)]" />
+      <input
+        hlmInput
+        type="search"
+        placeholder="Search ID, title, or keyword..."
+        aria-label="Search construction records"
+        class="ps-8"
+        [value]="searchValue()"
+        (input)="onSearchInput($event)" />
+    </div>
+
+    <!-- Compact Source, Type & Rows Selects -->
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
+      <!-- Source Select -->
+      <hlm-select
+        class="w-full"
+        [value]="sourceFilter()"
+        [itemToString]="sourceItemToString"
+        (valueChange)="onSourceChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by source">
+          <hlm-select-value placeholder="All sources" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of sourceOptions; track option.value) {
+            <hlm-select-item [value]="option.value">
+              {{ option.label }}
+            </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+
+      <!-- Record Type Select -->
+      <hlm-select
+        class="w-full"
+        [value]="typeFilter()"
+        [itemToString]="typeItemToString"
+        (valueChange)="onTypeChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by record type">
+          <hlm-select-value placeholder="All types" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of typeOptions; track option.value) {
+            <hlm-select-item [value]="option.value">
+              {{ option.label }}
+            </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+
+      <!-- Rows Per Page Select -->
+      <app-rows-per-page
+        [showLabel]="false"
+        [compact]="true"
+        [value]="pageSize()"
+        (valueChange)="onPageSizeChange($event)" />
+    </div>
+
+    <!-- Count Strip -->
+    <p class="text-muted-foreground text-xs tabular-nums">
+      {{ countLabel() }}
+    </p>
+  </div>
+
+  <!-- Scrollable Record List -->
+  @if (records().length === 0) {
+    <div class="flex min-h-0 flex-1 items-center justify-center p-4">
+      <div hlmEmpty class="py-8">
+        <div hlmEmptyHeader>
+          <div hlmEmptyMedia variant="icon">
+            <ng-icon name="lucideInbox" />
+          </div>
+          <h3 hlmEmptyTitle>No matching records</h3>
+          <p hlmEmptyDescription>
+            Adjust your search or filter selections to view construction records.
+          </p>
+        </div>
+        <div hlmEmptyContent>
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="cursor-pointer"
+            (click)="clearFiltersRequested.emit()">
+            Clear filters
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div
+      role="list"
+      aria-label="Construction records"
+      class="divide-border min-h-0 flex-1 divide-y overflow-y-auto">
+      @for (record of paginatedRecords(); track record.id) {
+        <div
+          role="listitem"
+          class="hover:bg-muted/40 flex items-start gap-3 border-l-2 p-3 transition-colors"
+          [class]="
+            selectedRecordId() === record.id
+              ? 'border-l-primary bg-muted/60'
+              : 'border-l-transparent'
+          "
+          (click)="recordSelected.emit(record.id)">
+          <!-- Element 1: Export Checkbox -->
+          <div class="shrink-0 pt-0.5" (click)="$event.stopPropagation()">
+            <hlm-checkbox
+              [checked]="record.selectedForExport"
+              [aria-label]="'Mark ' + record.id + ' for export'"
+              (checkedChange)="onToggleExport(record.id)" />
+          </div>
+
+          <!-- Elements 2 & 3: ID + Title and Compact Meta Row -->
+          <button
+            type="button"
+            class="flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5 text-start focus-visible:outline-none"
+            [attr.aria-current]="selectedRecordId() === record.id ? 'true' : null"
+            (click)="recordSelected.emit(record.id); $event.stopPropagation()">
+            <!-- ID + Title -->
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-muted-foreground font-mono text-xs font-semibold">
+                {{ record.id }}
+              </span>
+              <span class="text-foreground line-clamp-1 text-sm font-medium">
+                {{ record.title }}
+              </span>
+            </div>
+
+            <!-- Compact Meta Row -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span hlmBadge variant="outline" [class]="getSourceBadgeClass(record.source)">
+                {{ record.source }}
+              </span>
+              <span hlmBadge variant="secondary">
+                {{ record.recordType }}
+              </span>
+              <span
+                class="text-muted-foreground ms-auto inline-flex items-center gap-1.5 text-[11px]"
+                [attr.title]="'Status: ' + record.status">
+                <span
+                  class="size-2 shrink-0 rounded-full"
+                  [class]="getStatusDotClass(record.status)"
+                  aria-hidden="true"></span>
+                <span class="sr-only">Status:</span>
+                {{ record.status }}
+              </span>
+            </div>
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Pagination Footer -->
+    <hlm-card-footer class="block shrink-0 bg-transparent px-3 py-0">
+      <app-table-pagination
+        [totalItems]="records().length"
+        [shownCount]="paginatedRecords().length"
+        [pageSize]="pageSize()"
+        [maxSize]="3"
+        [(currentPage)]="currentPage"
+        ariaLabel="Construction records pagination" />
+    </hlm-card-footer>
+  }
+</hlm-card>

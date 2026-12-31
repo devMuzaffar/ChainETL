@@ -19,6 +19,7 @@ import { AuthService } from '@app/core/auth/auth.service';
 const ROUTE_LABELS: Readonly<Record<string, string>> = {
   '/ingest': 'Ingest',
   '/discovery': 'Discovery',
+  '/construction': 'Construction',
 };
 
 @Component({

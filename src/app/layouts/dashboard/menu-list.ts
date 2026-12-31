@@ -40,6 +40,12 @@ export const NAV_GROUPS: NavGroup[] = [
         route: '/discovery',
         // permission: 'authenticated',
       },
+      {
+        icon: 'lucideHardHat',
+        label: 'Construction',
+        route: '/construction',
+        // permission: 'authenticated',
+      },
     ],
   },
 ];

@@ -1,0 +1,378 @@
+<hlm-card class="flex h-[calc(100vh-12.5rem)] min-h-[630px] flex-col gap-0 overflow-hidden p-0">
+  @if (record(); as current) {
+    <!-- Sticky Record Header -->
+    <div class="border-border flex shrink-0 flex-col gap-2.5 border-b p-4">
+      <!-- Top Row: ID, Title, Workflow Status, Export Toggle -->
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex min-w-0 flex-1 flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-muted-foreground font-mono text-xs font-semibold">
+              {{ current.id }}
+            </span>
+            <span
+              hlmBadge
+              [variant]="current.status === 'Rejected' ? 'destructive' : 'outline'"
+              [class]="getWorkflowBadgeClass(current.status)">
+              {{ current.status }}
+            </span>
+          </div>
+          <h2 class="text-foreground text-base font-semibold tracking-tight">
+            {{ current.title }}
+          </h2>
+        </div>
+
+        <!-- Export Toggle Button -->
+        <button
+          hlmBtn
+          size="sm"
+          type="button"
+          class="shrink-0 cursor-pointer"
+          [variant]="current.selectedForExport ? 'default' : 'outline'"
+          [class.bg-brand-accent]="current.selectedForExport"
+          [class.text-brand-accent-foreground]="current.selectedForExport"
+          [class.hover:bg-brand-accent/90]="current.selectedForExport"
+          [attr.aria-pressed]="current.selectedForExport"
+          (click)="exportToggled.emit(current.id)">
+          @if (current.selectedForExport) {
+            <ng-icon name="lucideCheck" />
+            Marked for Export
+          } @else {
+            Export
+          }
+        </button>
+      </div>
+
+      <!-- Sub-row: Metadata & Impact Badges -->
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+        <span hlmBadge variant="outline" [class]="getSourceBadgeClass(current.source)">
+          {{ current.source }}
+        </span>
+        <span class="text-muted-foreground">
+          Custodian: <span class="text-foreground font-medium">{{ current.custodian }}</span>
+        </span>
+        <span class="text-muted-foreground tabular-nums">
+          Created: <span class="text-foreground font-medium">{{ formatDate(current.createdAt) }}</span>
+        </span>
+        <span class="text-muted-foreground">
+          Source Job: <span class="text-foreground font-mono font-medium">{{ current.sourceJobId }}</span>
+        </span>
+
+        @if (current.costImpact) {
+          <span hlmBadge variant="outline" class="border-status-amber/25 bg-status-amber-soft text-status-amber">
+            Cost {{ current.costImpact }}
+          </span>
+        }
+
+        @if (current.scheduleImpact) {
+          <span hlmBadge variant="outline" class="border-status-blue/25 bg-status-blue-soft text-status-blue">
+            Schedule {{ current.scheduleImpact }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- 3-Tab File-Triplet Body -->
+    <hlm-tabs tab="parent" class="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">
+      <div class="border-border shrink-0 border-b px-4 py-2.5">
+        <hlm-tabs-list class="overflow-hidden" aria-label="File-Triplet views">
+          <button hlmTabsTrigger="parent" type="button" class="cursor-pointer px-3 text-xs">
+            Parent
+          </button>
+          <button hlmTabsTrigger="child" type="button" class="cursor-pointer px-3 text-xs">
+            Child
+          </button>
+          <button hlmTabsTrigger="preserved" type="button" class="cursor-pointer px-3 text-xs">
+            Preserved
+          </button>
+        </hlm-tabs-list>
+      </div>
+
+      <!-- Tab 1: Parent (Original Source Document) -->
+      <div hlmTabsContent="parent" class="min-h-0 flex-1 overflow-y-auto p-4">
+        <div class="flex flex-col gap-5">
+          <!-- Parent Metadata Grid -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">Original Source Metadata</h3>
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                <span class="text-muted-foreground text-[11px]">Project Name</span>
+                <span class="text-foreground text-xs font-medium">{{ current.parent.projectName }}</span>
+              </div>
+
+              <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                <span class="text-muted-foreground text-[11px]">Spec Section</span>
+                <span class="text-foreground text-xs font-medium">{{ current.parent.specSection }}</span>
+              </div>
+
+              <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                <span class="text-muted-foreground text-[11px]">Author</span>
+                <span class="text-foreground text-xs font-medium">{{ current.parent.author }}</span>
+              </div>
+
+              <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                <span class="text-muted-foreground text-[11px]">Source Reference</span>
+                <span class="text-foreground font-mono text-xs font-medium break-all">
+                  {{ current.parent.sourceRef }}
+                </span>
+              </div>
+
+              <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                <span class="text-muted-foreground text-[11px]">Created At</span>
+                <span class="text-foreground text-xs font-medium tabular-nums">
+                  {{ formatDateTime(current.createdAt) }}
+                </span>
+              </div>
+
+              <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+                <span class="text-muted-foreground text-[11px]">Source Job ID</span>
+                <span class="text-foreground font-mono text-xs font-medium">{{ current.sourceJobId }}</span>
+              </div>
+            </div>
+          </section>
+
+          <hlm-separator />
+
+          <!-- Linked Drawing Revisions (Read-Only) -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">Linked Drawing Revisions</h3>
+            <div class="border-border overflow-hidden rounded-lg border">
+              <div hlmTableContainer>
+                <table hlmTable>
+                  <thead hlmTHead>
+                    <tr hlmTr>
+                      <th hlmTh>Sheet Number</th>
+                      <th hlmTh>Revision</th>
+                      <th hlmTh>Filename</th>
+                      <th hlmTh>Uploaded At</th>
+                    </tr>
+                  </thead>
+                  <tbody hlmTBody>
+                    @for (rev of current.parent.drawingRevisions; track rev.sheetNumber + '-' + rev.revision) {
+                      <tr hlmTr>
+                        <td hlmTd class="text-foreground font-mono text-xs font-medium">
+                          {{ rev.sheetNumber }}
+                        </td>
+                        <td hlmTd>
+                          <span hlmBadge variant="secondary">{{ rev.revision }}</span>
+                        </td>
+                        <td hlmTd class="text-foreground font-mono text-xs">
+                          {{ rev.fileName }}
+                        </td>
+                        <td hlmTd class="text-muted-foreground text-xs tabular-nums">
+                          {{ formatDate(rev.uploadedAt) }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Tab 2: Child (Extracted Readable Content) -->
+      <div hlmTabsContent="child" class="min-h-0 flex-1 overflow-y-auto p-4">
+        <div class="flex flex-col gap-5">
+          <!-- Issue / Summary Block -->
+          <section class="flex flex-col gap-2">
+            <h3 class="text-foreground text-xs font-semibold">Issue / Summary</h3>
+            <p class="bg-muted/40 border-border text-foreground rounded-md border p-3 text-sm leading-relaxed">
+              {{ current.child.summaryText }}
+            </p>
+          </section>
+
+          <!-- Official Response Block -->
+          <section class="flex flex-col gap-2">
+            <h3 class="text-foreground text-xs font-semibold">Official Response</h3>
+            <p class="border-brand-accent/30 bg-brand-accent/5 text-foreground rounded-md border border-s-2 border-s-brand-accent p-3 text-sm leading-relaxed">
+              {{ current.child.officialResponse }}
+            </p>
+          </section>
+
+          <hlm-separator />
+
+          <!-- Field Comments Thread -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">Field Comments</h3>
+            <div class="flex flex-col gap-2">
+              @for (comment of current.child.comments; track comment.author + '-' + comment.timestamp) {
+                <article class="border-border bg-secondary/35 flex flex-col gap-1 rounded-md border p-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-foreground text-xs font-semibold">{{ comment.author }}</span>
+                    <span class="text-muted-foreground text-[11px] tabular-nums">
+                      {{ formatDateTime(comment.timestamp) }}
+                    </span>
+                  </div>
+                  <p class="text-foreground text-xs leading-relaxed">{{ comment.body }}</p>
+                </article>
+              }
+            </div>
+          </section>
+
+          <hlm-separator />
+
+          <!-- Approval Trail Timeline -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">Approval Trail</h3>
+            <ol class="border-border relative ms-2 flex flex-col gap-4 border-s ps-5">
+              @for (entry of current.child.approvalTrail; track entry.stage + '-' + entry.timestamp) {
+                <li class="relative flex flex-col gap-1">
+                  <span
+                    class="ring-card absolute top-1 -start-[25px] size-2.5 rounded-full ring-2"
+                    [class]="getApprovalDotClass(entry.stage)"
+                    aria-hidden="true"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-foreground text-xs font-semibold">{{ entry.stage }}</span>
+                      <span class="text-muted-foreground text-xs">
+                        · {{ entry.actor }} ({{ entry.role }})
+                      </span>
+                    </div>
+                    <span class="text-muted-foreground text-[11px] tabular-nums">
+                      {{ formatDateTime(entry.timestamp) }}
+                    </span>
+                  </div>
+                  @if (entry.note) {
+                    <p class="text-muted-foreground text-xs leading-relaxed">{{ entry.note }}</p>
+                  }
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+      </div>
+
+      <!-- Tab 3: Preserved (Raw Structured Data & Custody) -->
+      <div hlmTabsContent="preserved" class="min-h-0 flex-1 overflow-y-auto p-4">
+        <div class="flex flex-col gap-5">
+          <!-- Custody & Integrity Card -->
+          <section class="border-border bg-secondary/35 flex flex-col gap-4 rounded-lg border p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <ng-icon [name]="integrityIcon()" class="text-foreground shrink-0" />
+                <h3 class="text-foreground text-xs font-semibold">Custody &amp; Integrity Check</h3>
+              </div>
+
+              <span
+                hlmBadge
+                [variant]="current.preserved.integrityStatus === 'MISMATCH' ? 'destructive' : 'outline'"
+                [class]="getIntegrityBadgeClass(current.preserved.integrityStatus)">
+                {{ current.preserved.integrityStatus }}
+              </span>
+            </div>
+
+            <!-- Hash Details -->
+            <div class="flex flex-col gap-3 text-xs">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-muted-foreground text-[11px]">Custody Path</span>
+                <code class="text-foreground font-mono text-xs break-all">
+                  {{ current.preserved.custodyPath }}
+                </code>
+              </div>
+
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-muted-foreground text-[11px]">Stored SHA-256</span>
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="xs"
+                    type="button"
+                    class="cursor-pointer"
+                    [disabled]="!current.preserved.storedSha256"
+                    (click)="copyStoredHash()">
+                    <ng-icon [name]="storedHashCopied() ? 'lucideCheck' : 'lucideCopy'" />
+                    {{ storedHashCopied() ? 'Copied' : 'Copy' }}
+                  </button>
+                </div>
+                <code class="bg-card border-border text-foreground rounded border px-2.5 py-1.5 font-mono text-xs break-all">
+                  {{ current.preserved.storedSha256 || 'Computing SHA-256 baseline...' }}
+                </code>
+              </div>
+
+              @if (current.preserved.lastComputedSha256) {
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-muted-foreground text-[11px]">Live Computed SHA-256</span>
+                  <code
+                    class="rounded border px-2.5 py-1.5 font-mono text-xs break-all"
+                    [class]="
+                      current.preserved.integrityStatus === 'MISMATCH'
+                        ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                        : 'border-brand-accent/30 bg-brand-accent/10 text-foreground'
+                    ">
+                    {{ current.preserved.lastComputedSha256 }}
+                  </code>
+                </div>
+              }
+            </div>
+
+            <!-- Verification Actions -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                hlmBtn
+                size="sm"
+                type="button"
+                class="cursor-pointer"
+                (click)="verifyIntegrityRequested.emit(current.id)">
+                <ng-icon name="lucideRefreshCw" />
+                Re-verify SHA-256
+              </button>
+
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                type="button"
+                class="cursor-pointer"
+                (click)="toggleTamperRequested.emit(current.id)">
+                <ng-icon
+                  [name]="
+                    current.preserved.isTamperSimulated ? 'lucideRotateCcw' : 'lucideAlertTriangle'
+                  " />
+                {{ current.preserved.isTamperSimulated ? 'Restore Payload' : 'Simulate Tamper' }}
+              </button>
+            </div>
+
+            <p class="text-muted-foreground text-[11px] leading-snug">
+              Re-hashes the live JSON payload below in the browser with Web Crypto SHA-256 and compares against the baseline digest computed on load.
+            </p>
+          </section>
+
+          <!-- Raw JSON Payload -->
+          <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-foreground text-xs font-semibold">Raw JSON Payload</h3>
+              <button
+                hlmBtn
+                variant="outline"
+                size="xs"
+                type="button"
+                class="cursor-pointer"
+                (click)="copyRawJson()">
+                <ng-icon [name]="jsonCopied() ? 'lucideCheck' : 'lucideCopy'" />
+                {{ jsonCopied() ? 'Copied' : 'Copy JSON' }}
+              </button>
+            </div>
+
+            <pre class="bg-muted/50 border-border text-foreground overflow-x-auto rounded-md border p-3 font-mono text-xs leading-relaxed">{{ formattedPayloadJson() }}</pre>
+          </section>
+        </div>
+      </div>
+    </hlm-tabs>
+  } @else {
+    <div class="flex min-h-0 flex-1 items-center justify-center p-6">
+      <div hlmEmpty class="py-10">
+        <div hlmEmptyHeader>
+          <div hlmEmptyMedia variant="icon">
+            <ng-icon name="lucideFileText" />
+          </div>
+          <h3 hlmEmptyTitle>Select a construction record</h3>
+          <p hlmEmptyDescription>
+            Choose an RFI, Change Order, Submittal, or Schedule from the list to inspect its File-Triplet.
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+</hlm-card>

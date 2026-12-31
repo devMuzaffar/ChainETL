@@ -31,6 +31,16 @@ decides what to forward to legal review or production.
 3. find or identify the risk  (Personal info, financial info) by indicators. Let the User know this contains the sensitive info or important document.
 4. Triage. Human review and mark(include, exclude, not reviewed) before export.
 
+search, filter, tag, mark chats and docs (WhatsApp, Slack, CSV) for export.
 
-Constructor:
+
+Construction(for ProCore platform handling):
+
+Same as Discovery Page but handles Exclusively for Construction Management data from platforms as such as ProCore, primavera, etc.
+
+Normal eDiscovery tools handles email and PDFs but break on structured and construction Records from platforms as such as ProCore.
+
+ProCore Records are Like Jira Ticket or Github Issue (Box) contains status, dates, comments, approvals, attached Drawings. Flatten them into pdf === lose proof of who approved what and when.
+
+inspect File-Triplet, verify SHA-256, tag, mark Procore/Primavera for export.
 

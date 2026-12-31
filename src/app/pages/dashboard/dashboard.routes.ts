@@ -20,4 +20,9 @@ export const DASHBOARD_ROUTES: Routes = [
     title: 'Discovery — ChainETL',
     loadComponent: () => import('./discovery/discovery').then((m) => m.Discovery),
   },
+  {
+    path: 'construction',
+    title: 'Construction — ChainETL',
+    loadComponent: () => import('./construction/construction').then((m) => m.Construction),
+  },
 ];

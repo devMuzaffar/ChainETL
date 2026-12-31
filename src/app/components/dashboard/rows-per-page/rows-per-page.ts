@@ -23,9 +23,11 @@ const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [5, 10, 50, 100];
 export class RowsPerPage {
   // Vars
   readonly options = input<readonly number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
+  readonly showLabel = input<boolean>(true);
+  readonly compact = input<boolean>(false);
   readonly value = model<number>(5);
 
-  readonly itemToString = (size: number): string => `${size} rows`;
+  readonly itemToString = (size: number): string => (this.compact() ? `${size}` : `${size} rows`);
 
   // Handlers
   onValueChange(next: number | number[] | null | undefined): void {
