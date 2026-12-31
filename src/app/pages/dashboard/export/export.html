@@ -1,0 +1,380 @@
+<!-- Page Header -->
+<div>
+  <app-page-header
+    title="Extraction & Export"
+    subTitle="Package curated Discovery and Construction records into production load files.">
+    <span hlmBadge variant="secondary" class="tabular-nums">
+      {{ discoveryCount() }} Discovery · {{ constructionCount() }} Construction
+    </span>
+  </app-page-header>
+</div>
+
+<!-- Status Notice -->
+@if (lastStatusMessage(); as message) {
+  <div>
+    <hlm-alert class="bg-card border-border flex items-center justify-between gap-3">
+      <p hlmAlertDescription class="text-foreground text-xs">{{ message }}</p>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-xs"
+        type="button"
+        class="shrink-0 cursor-pointer"
+        aria-label="Dismiss status message"
+        (click)="dismissStatusMessage()">
+        <ng-icon name="lucideX" />
+      </button>
+    </hlm-alert>
+  </div>
+}
+
+<!-- Main 3-Step Wizard -->
+<div class="lg:col-span-8">
+  <hlm-card class="h-full gap-0 overflow-hidden p-0">
+    <!-- Stepper Header -->
+    <div class="border-border flex flex-col gap-3 border-b p-4">
+      <ol class="grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Extraction wizard steps">
+        @for (item of wizardSteps; track item.step) {
+          <li>
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-start text-xs font-medium transition-colors"
+              [class]="
+                currentStep() === item.step
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : currentStep() > item.step
+                    ? 'border-brand-accent/30 bg-brand-accent/10 text-foreground'
+                    : 'border-border bg-secondary/40 text-muted-foreground hover:text-foreground'
+              "
+              (click)="goToStep(item.step)">
+              <span
+                class="flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums"
+                [class]="
+                  currentStep() === item.step
+                    ? 'bg-primary-foreground text-primary'
+                    : currentStep() > item.step
+                      ? 'bg-brand-accent text-brand-accent-foreground'
+                      : 'bg-muted text-muted-foreground'
+                ">
+                @if (currentStep() > item.step) {
+                  <ng-icon name="lucideCheck" />
+                } @else {
+                  {{ item.step }}
+                }
+              </span>
+              <span class="truncate">{{ item.step }}. {{ item.label }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+
+      <p class="text-muted-foreground flex items-center gap-1.5 text-[11px]">
+        <ng-icon name="lucideInfo" class="shrink-0" />
+        Form validators in <code class="font-mono">export-wizard.form.ts</code> are reserved as a MANUAL_ONLY stub.
+      </p>
+    </div>
+
+    <!-- Step Body -->
+    <form [formGroup]="form" class="flex flex-1 flex-col gap-5 p-4">
+      @switch (currentStep()) {
+        @case (1) {
+          <!-- Step 1: Subset & Format -->
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="subsetName">Subset Name</label>
+              <input
+                hlmInput
+                id="subsetName"
+                type="text"
+                placeholder="e.g., Harbor Tower Deposition Pack"
+                formControlName="subsetName" />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="matterRef">Matter / Job Reference</label>
+              <input
+                hlmInput
+                id="matterRef"
+                type="text"
+                formControlName="matterRef" />
+            </div>
+
+            <div class="flex flex-col gap-1.5 sm:col-span-2">
+              <label hlmLabel for="description">Description (optional)</label>
+              <textarea
+                hlmTextarea
+                id="description"
+                rows="2"
+                placeholder="Notes for review counsel or load-file recipients..."
+                formControlName="description"></textarea>
+            </div>
+          </div>
+
+          <hlm-separator />
+
+          <!-- Source Breakdown -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">Live Source Breakdown</h3>
+
+            @if (totalQueuedCount() === 0) {
+              <hlm-alert class="bg-secondary/40 border-border">
+                <p hlmAlertDescription class="text-foreground flex flex-wrap items-center gap-2 text-xs">
+                  No records are currently queued. Mark items in
+                  <a routerLink="/discovery" class="text-brand-accent font-medium underline underline-offset-4">
+                    Discovery
+                  </a>
+                  or
+                  <a routerLink="/construction" class="text-brand-accent font-medium underline underline-offset-4">
+                    Construction
+                  </a>
+                  to build a package.
+                </p>
+              </hlm-alert>
+            } @else {
+              <div class="grid gap-2.5 sm:grid-cols-2">
+                <div class="border-border bg-secondary/40 flex items-center justify-between rounded-lg border px-3 py-2.5 text-xs">
+                  <span class="text-muted-foreground">Discovery (Included)</span>
+                  <span class="text-foreground font-semibold tabular-nums">{{ discoveryCount() }}</span>
+                </div>
+                <div class="border-border bg-secondary/40 flex items-center justify-between rounded-lg border px-3 py-2.5 text-xs">
+                  <span class="text-muted-foreground">Construction (Exported)</span>
+                  <span class="text-foreground font-semibold tabular-nums">{{ constructionCount() }}</span>
+                </div>
+              </div>
+            }
+          </section>
+
+          <hlm-separator />
+
+          <!-- Export Formats -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">Export Formats</h3>
+            <div class="grid gap-2.5 sm:grid-cols-3">
+              @for (option of formatOptions; track option.value) {
+                <label
+                  class="border-border hover:bg-muted/40 flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors"
+                  [class.border-primary]="isFormatSelected(option.value)"
+                  [class.bg-secondary/40]="isFormatSelected(option.value)">
+                  <hlm-checkbox
+                    [checked]="isFormatSelected(option.value)"
+                    (checkedChange)="toggleFormat(option.value, $event)" />
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-foreground text-xs font-semibold">{{ option.label }}</span>
+                    @if (option.description) {
+                      <span class="text-muted-foreground text-[11px] leading-snug">
+                        {{ option.description }}
+                      </span>
+                    }
+                  </div>
+                </label>
+              }
+            </div>
+          </section>
+
+          <!-- Conditional .dat Columns -->
+          @if (hasDatFormat()) {
+            <section class="border-border bg-secondary/30 flex flex-col gap-2.5 rounded-lg border p-3.5">
+              <h3 class="text-foreground text-xs font-semibold">.dat Overlay Columns</h3>
+              <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                @for (col of datColumnOptions; track col.value) {
+                  <label class="flex cursor-pointer items-center gap-2 text-xs">
+                    <hlm-checkbox
+                      [checked]="isDatColumnSelected(col.value)"
+                      (checkedChange)="toggleDatColumn(col.value, $event)" />
+                    <span class="text-foreground font-mono text-xs">{{ col.label }}</span>
+                  </label>
+                }
+              </div>
+            </section>
+          }
+        }
+
+        @case (2) {
+          <!-- Step 2: Packaging Rules -->
+          <section class="flex flex-col gap-2.5">
+            <h3 class="text-foreground text-xs font-semibold">
+              Conversation Grouping (Discovery Chats)
+            </h3>
+            <hlm-radio-group
+              class="grid gap-2 sm:grid-cols-2"
+              [value]="liveForm().grouping"
+              (valueChange)="onGroupingChange($event)">
+              @for (option of groupingOptions; track option.value) {
+                <label
+                  class="border-border hover:bg-muted/40 flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs transition-colors"
+                  [class.border-primary]="liveForm().grouping === option.value"
+                  [class.bg-secondary/40]="liveForm().grouping === option.value">
+                  <hlm-radio [value]="option.value">
+                    <hlm-radio-indicator indicator />
+                  </hlm-radio>
+                  <span class="text-foreground font-medium">{{ option.label }}</span>
+                </label>
+              }
+            </hlm-radio-group>
+          </section>
+
+          <hlm-separator />
+
+          <!-- Attachment Handling -->
+          <section class="grid gap-4 sm:grid-cols-2 sm:items-end">
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel>Attachment Handling</label>
+              <hlm-select
+                class="w-full"
+                [value]="liveForm().attachmentRule"
+                [itemToString]="attachmentItemToString"
+                (valueChange)="onAttachmentRuleChange($event)">
+                <hlm-select-trigger class="w-full" aria-label="Attachment handling rule">
+                  <hlm-select-value placeholder="Any Attachments" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  @for (option of attachmentRuleOptions; track option.value) {
+                    <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+                  }
+                </hlm-select-content>
+              </hlm-select>
+            </div>
+
+            <label class="border-border flex h-8 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs">
+              <hlm-checkbox
+                [checked]="liveForm().excludeZeroByte"
+                (checkedChange)="onExcludeZeroByteChange($event)" />
+              <span class="text-foreground">Exclude 0-byte attachments</span>
+            </label>
+          </section>
+
+          <hlm-separator />
+
+          <!-- Live Output Preview -->
+          <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-foreground text-xs font-semibold">Live Output Preview</h3>
+              <span class="text-muted-foreground text-[11px]">
+                {{ hasDatFormat() ? 'First 3 lines (.dat)' : 'Snippet' }}
+              </span>
+            </div>
+            <pre class="bg-muted/50 border-border text-foreground overflow-x-auto rounded-md border p-3 font-mono text-xs leading-relaxed">{{ previewText() }}</pre>
+          </section>
+        }
+
+        @case (3) {
+          <!-- Step 3: Review & Generate -->
+          <section class="grid gap-2.5 sm:grid-cols-2">
+            <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+              <span class="text-muted-foreground text-[11px]">Subset Name</span>
+              <span class="text-foreground text-xs font-semibold">
+                {{ liveForm().subsetName.trim() || 'Untitled Extraction' }}
+              </span>
+            </div>
+
+            <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+              <span class="text-muted-foreground text-[11px]">Matter Reference</span>
+              <span class="text-foreground text-xs font-semibold">
+                {{ liveForm().matterRef.trim() || '—' }}
+              </span>
+            </div>
+
+            <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+              <span class="text-muted-foreground text-[11px]">Records Included</span>
+              <span class="text-foreground text-xs font-semibold tabular-nums">
+                {{ filteredDiscoveryRecords().length }} Discovery · {{ constructionCount() }} Construction
+              </span>
+            </div>
+
+            <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-3">
+              <span class="text-muted-foreground text-[11px]">Grouping &amp; Attachments</span>
+              <span class="text-foreground text-xs font-semibold">
+                {{ activeGroupingLabel() }} · {{ activeAttachmentLabel() }}
+              </span>
+            </div>
+
+            <div class="border-border bg-secondary/40 flex flex-col gap-1.5 rounded-lg border p-3 sm:col-span-2">
+              <span class="text-muted-foreground text-[11px]">Selected Formats</span>
+              <div class="flex flex-wrap gap-1.5">
+                @for (format of liveForm().formats; track format) {
+                  <span hlmBadge variant="secondary">{{ formatLabel(format) }}</span>
+                }
+                @if (liveForm().formats.length === 0) {
+                  <span class="text-destructive text-xs">Select at least one format in Step 1.</span>
+                }
+              </div>
+            </div>
+          </section>
+
+          <hlm-alert class="bg-secondary/40 border-border">
+            <p hlmAlertDescription class="text-muted-foreground text-xs">
+              Estimated package size:
+              <span class="text-foreground font-mono font-semibold tabular-nums">{{ estimatedSizeKb() }} KB</span>.
+              Generating creates a client-side Blob download from your active selections and logs both creation and download events to Audit Log.
+            </p>
+          </hlm-alert>
+        }
+      }
+    </form>
+
+    <!-- Stepper Footer -->
+    <hlm-card-footer class="border-border justify-between gap-2 bg-transparent py-3">
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        class="cursor-pointer"
+        [disabled]="currentStep() === 1 || isGenerating()"
+        (click)="previousStep()">
+        <ng-icon name="lucideArrowLeft" />
+        Back
+      </button>
+
+      @if (currentStep() < 3) {
+        <button
+          hlmBtn
+          size="sm"
+          type="button"
+          class="cursor-pointer"
+          [disabled]="!canAdvance()"
+          (click)="nextStep()">
+          Next
+          <ng-icon name="lucideArrowRight" />
+        </button>
+      } @else {
+        <button
+          hlmBtn
+          size="sm"
+          type="button"
+          class="cursor-pointer"
+          [disabled]="isGenerating() || liveForm().formats.length === 0"
+          (click)="generateAndDownload()">
+          @if (isGenerating()) {
+            <hlm-spinner class="text-[length:--spacing(3.5)]" />
+            Generating...
+          } @else {
+            <ng-icon name="lucideDownload" />
+            Generate &amp; Download
+          }
+        </button>
+      }
+    </hlm-card-footer>
+  </hlm-card>
+</div>
+
+<!-- Side Summary -->
+<div class="lg:col-span-4">
+  <app-export-summary-card
+    [subsetName]="liveForm().subsetName"
+    [matterRef]="liveForm().matterRef"
+    [discoveryCount]="filteredDiscoveryRecords().length"
+    [constructionCount]="constructionCount()"
+    [formats]="liveForm().formats"
+    [grouping]="liveForm().grouping"
+    [attachmentRule]="liveForm().attachmentRule"
+    [excludeZeroByte]="liveForm().excludeZeroByte"
+    [estimatedSizeKb]="estimatedSizeKb()" />
+</div>
+
+<!-- Bottom History -->
+<div>
+  <app-export-history-table
+    [jobs]="jobs()"
+    (redownloadRequested)="redownloadJob($event)" />
+</div>

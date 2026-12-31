@@ -1,0 +1,104 @@
+<app-card
+  title="Workspace Audit Trail"
+  subTitle="Chronological log of session, ingestion, triage, verification, and export events.">
+  <!-- Rows Per Page Action -->
+  <app-rows-per-page cardAction [value]="pageSize()" (valueChange)="onPageSizeChange($event)" />
+
+  @if (sortedEvents().length === 0) {
+    <!-- Empty State -->
+    <div hlmEmpty class="py-10">
+      <div hlmEmptyHeader>
+        <div hlmEmptyMedia variant="icon">
+          <ng-icon name="lucideInbox" />
+        </div>
+        <h3 hlmEmptyTitle>No matching audit events</h3>
+        <p hlmEmptyDescription>
+          Adjust your date range, user, or event type filters to view other recorded actions.
+        </p>
+      </div>
+      @if (hasActiveFilters()) {
+        <div hlmEmptyContent>
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            type="button"
+            class="cursor-pointer"
+            (click)="clearRequested.emit()">
+            Clear filters
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Table -->
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTHead>
+          <tr hlmTr>
+            <th hlmTh>Date</th>
+            <th hlmTh>User</th>
+            <th hlmTh>Event Type</th>
+            <th hlmTh>Target</th>
+            <th hlmTh>Details</th>
+            <th hlmTh class="text-end">Time</th>
+          </tr>
+        </thead>
+
+        <tbody hlmTBody>
+          @for (event of paginatedEvents(); track event.id) {
+            <tr hlmTr class="text-foreground">
+              <!-- Date -->
+              <td hlmTd class="text-foreground text-xs tabular-nums">
+                {{ getDateLabel(event.timestamp) }}
+              </td>
+
+              <!-- User -->
+              <td hlmTd class="text-foreground max-w-[180px] truncate text-xs">
+                {{ event.actor }}
+              </td>
+
+              <!-- Event Type -->
+              <td hlmTd>
+                <span hlmBadge variant="outline" [class]="getBadgeClass(event.eventType)">
+                  <ng-icon [name]="getIcon(event.eventType)" />
+                  {{ event.eventType }}
+                </span>
+              </td>
+
+              <!-- Target -->
+              <td hlmTd class="text-foreground font-mono text-xs">
+                {{ event.metadata || '—' }}
+              </td>
+
+              <!-- Details -->
+              <td hlmTd class="max-w-md whitespace-normal">
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-foreground text-xs font-semibold">{{ event.title }}</span>
+                  <span class="text-muted-foreground text-xs leading-snug">{{ event.description }}</span>
+                </div>
+              </td>
+
+              <!-- Time -->
+              <td hlmTd class="text-muted-foreground text-end font-mono text-xs tabular-nums">
+                {{ getTimeLabel(event.timestamp) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    @if (sortedEvents().length > 0) {
+      <hlm-card-footer class="block bg-transparent p-0">
+        <app-table-pagination
+          [totalItems]="sortedEvents().length"
+          [shownCount]="paginatedEvents().length"
+          [pageSize]="pageSize()"
+          [(currentPage)]="currentPage"
+          ariaLabel="Audit log pagination" />
+      </hlm-card-footer>
+    }
+  }
+</app-card>

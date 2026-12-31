@@ -1,0 +1,89 @@
+<app-card
+  title="Package Summary"
+  subTitle="Live totals synced with Discovery and Construction selections.">
+  <div class="flex flex-col gap-4 text-xs">
+    <!-- Subset Meta -->
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-muted-foreground">Subset</span>
+        <span class="text-foreground truncate font-medium">
+          {{ subsetName().trim() || 'Untitled subset' }}
+        </span>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-muted-foreground">Matter Ref</span>
+        <span class="text-foreground truncate font-medium">
+          {{ matterRef().trim() || '—' }}
+        </span>
+      </div>
+    </div>
+
+    <hlm-separator />
+
+    <!-- Queued Item Counts -->
+    <div class="grid grid-cols-2 gap-2">
+      <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-2.5">
+        <span class="text-muted-foreground text-[11px]">Discovery</span>
+        <span class="text-foreground text-base font-semibold tabular-nums">
+          {{ discoveryCount() }}
+        </span>
+      </div>
+
+      <div class="border-border bg-secondary/40 flex flex-col gap-0.5 rounded-lg border p-2.5">
+        <span class="text-muted-foreground text-[11px]">Construction</span>
+        <span class="text-foreground text-base font-semibold tabular-nums">
+          {{ constructionCount() }}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-muted-foreground">Total Queued</span>
+      <span class="text-foreground font-semibold tabular-nums">{{ totalCount() }} items</span>
+    </div>
+
+    <hlm-separator />
+
+    <!-- Active Formats -->
+    <div class="flex flex-col gap-1.5">
+      <span class="text-muted-foreground">Active Formats</span>
+      @if (formats().length === 0) {
+        <span class="text-destructive">No format selected</span>
+      } @else {
+        <div class="flex flex-wrap gap-1.5">
+          @for (format of formats(); track format) {
+            <span hlmBadge variant="secondary">{{ formatLabel(format) }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Packaging Rules -->
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-muted-foreground">Grouping</span>
+        <span class="text-foreground font-medium">{{ activeGroupingLabel() }}</span>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-muted-foreground">Attachments</span>
+        <span class="text-foreground font-medium">{{ activeAttachmentLabel() }}</span>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-muted-foreground">0-Byte Files</span>
+        <span class="text-foreground font-medium">
+          {{ excludeZeroByte() ? 'Excluded' : 'Included' }}
+        </span>
+      </div>
+    </div>
+
+    <hlm-separator />
+
+    <!-- Estimated Size -->
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-muted-foreground">Estimated Size</span>
+      <span class="text-foreground font-mono text-sm font-semibold tabular-nums">
+        {{ estimatedSizeKb() }} KB
+      </span>
+    </div>
+  </div>
+</app-card>

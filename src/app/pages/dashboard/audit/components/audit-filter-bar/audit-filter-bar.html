@@ -1,0 +1,72 @@
+<app-card>
+  <div class="grid grid-cols-12 items-center gap-2.5">
+    <!-- User Select (left-most) -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+      <hlm-select
+        class="w-full"
+        [value]="actorFilter()"
+        [itemToString]="actorItemToString"
+        (valueChange)="onActorChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by user">
+          <hlm-select-value placeholder="All users" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          <hlm-select-item value="ALL">All users</hlm-select-item>
+          @for (actor of actors(); track actor) {
+            <hlm-select-item [value]="actor">
+              <span class="truncate">{{ actor }}</span>
+            </hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+
+    <!-- Event Type Select -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+      <hlm-select
+        class="w-full"
+        [value]="eventTypeFilter()"
+        [itemToString]="eventTypeItemToString"
+        (valueChange)="onEventTypeChange($event)">
+        <hlm-select-trigger class="w-full" aria-label="Filter by event type">
+          <hlm-select-value placeholder="All events" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (option of eventTypeOptions; track option.value) {
+            <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+
+    <!-- From Date Picker -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+      <hlm-date-picker
+        align="start"
+        [date]="selectedFromDate()"
+        [maxDate]="selectedToDate()"
+        [autoCloseOnSelect]="true"
+        [formatDate]="formatPickerDate"
+        (dateChange)="onFromDateChange($event)">
+        <hlm-date-picker-trigger class="w-full" buttonId="audit-from-date">
+          From date
+        </hlm-date-picker-trigger>
+      </hlm-date-picker>
+    </div>
+
+    <!-- To Date Picker -->
+    <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+      <hlm-date-picker
+        align="end"
+        [date]="selectedToDate()"
+        [minDate]="selectedFromDate()"
+        [autoCloseOnSelect]="true"
+        [formatDate]="formatPickerDate"
+        (dateChange)="onToDateChange($event)">
+        <hlm-date-picker-trigger class="w-full" buttonId="audit-to-date">
+          To date
+        </hlm-date-picker-trigger>
+      </hlm-date-picker>
+    </div>
+  </div>
+</app-card>

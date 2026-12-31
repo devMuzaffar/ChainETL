@@ -1,0 +1,50 @@
+<!-- Page Header -->
+<div>
+  <app-page-header
+    title="Audit Log"
+    subTitle="Defensible, chronological record of ingestion, triage, verification, and export actions.">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="cursor-pointer"
+        [disabled]="filteredEvents().length === 0"
+        (click)="exportCsv()">
+        <ng-icon name="lucideDownload" />
+        Export CSV
+      </button>
+
+      <button
+        hlmBtn
+        type="button"
+        class="cursor-pointer"
+        (click)="printLog()">
+        <ng-icon name="lucidePrinter" />
+        Print / PDF
+      </button>
+    </div>
+  </app-page-header>
+</div>
+
+<!-- Filter Bar -->
+<div>
+  <app-audit-filter-bar
+    [fromDate]="fromDate()"
+    [toDate]="toDate()"
+    [actorFilter]="actorFilter()"
+    [eventTypeFilter]="eventTypeFilter()"
+    [actors]="actors()"
+    (fromDateChanged)="fromDate.set($event)"
+    (toDateChanged)="toDate.set($event)"
+    (actorChanged)="actorFilter.set($event)"
+    (eventTypeChanged)="eventTypeFilter.set($event)" />
+</div>
+
+<!-- Audit Log Table -->
+<div>
+  <app-audit-event-feed
+    [events]="filteredEvents()"
+    [hasActiveFilters]="hasActiveFilters()"
+    (clearRequested)="clearFilters()" />
+</div>

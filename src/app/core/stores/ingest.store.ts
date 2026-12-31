@@ -8,6 +8,7 @@
 
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   DemoJobOptions,
   IngestJob,
@@ -15,6 +16,7 @@ import {
   IngestStage,
   StageStep,
 } from '@app/core/models/ingest.models';
+import { AuditLogService } from '@app/core/stores/audit-log.service';
 import { DiscoveryStore } from '@app/core/stores/discovery.store';
 import {
   INGEST_STAGES,
@@ -33,6 +35,8 @@ export class IngestStore {
   // State
   private readonly router = inject(Router);
   private readonly discoveryStore = inject(DiscoveryStore);
+  private readonly auditLog = inject(AuditLogService);
+  private readonly authService = inject(AuthService);
   private readonly _jobs = signal<IngestJob[]>(SEED_INGEST_JOBS.map((job) => ({ ...job, steps: [...job.steps] })));
   private readonly _selectedJobId = signal<string | null>(null);
   private readonly _isRefreshing = signal(false);
@@ -99,6 +103,13 @@ export class IngestStore {
 
     this._jobs.update((list) => [job, ...list]);
     this._selectedJobId.set(jobId);
+    this.auditLog.log({
+      eventType: 'Job',
+      title: 'Job Created',
+      description: `Queued uploaded file ${file.name} for 9-stage ingestion pipeline.`,
+      actor: this.authService.userEmail() ?? 'demo@chainetl.local',
+      metadata: jobId,
+    });
 
     void this.runPipelineFromStage(jobId, 0, { file });
     return jobId;
@@ -133,6 +144,13 @@ export class IngestStore {
 
     this._jobs.update((list) => [job, ...list]);
     this._selectedJobId.set(jobId);
+    this.auditLog.log({
+      eventType: 'Job',
+      title: 'Job Created',
+      description: `Queued simulated ${source} ingestion job (${fileName}).`,
+      actor: this.authService.userEmail() ?? 'demo@chainetl.local',
+      metadata: jobId,
+    });
 
     void this.runPipelineFromStage(jobId, 0, {
       syntheticText,
@@ -159,6 +177,14 @@ export class IngestStore {
       errorMessage: undefined,
       steps: resetSteps,
       readyForDiscovery: false,
+    });
+
+    this.auditLog.log({
+      eventType: 'Job',
+      title: 'Job Retried',
+      description: `Retried failed job ${target.fileName} from ${INGEST_STAGES[resumeIndex].label}.`,
+      actor: this.authService.userEmail() ?? 'demo@chainetl.local',
+      metadata: jobId,
     });
 
     const syntheticText = `recovered-${target.source.toLowerCase()}-${target.fileName}-${target.id}`;

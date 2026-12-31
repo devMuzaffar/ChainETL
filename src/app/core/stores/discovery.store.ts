@@ -5,13 +5,15 @@
    handling idempotent ingest handoffs, triage updates, notes, and CSV export.
 */
 
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   DiscoveryDatasetOption,
   DiscoveryRecord,
   TriageStatus,
 } from '@app/core/models/discovery.models';
 import { IngestJob } from '@app/core/models/ingest.models';
+import { AuditLogService } from '@app/core/stores/audit-log.service';
 import {
   exportDiscoveryRecordsToCsv,
   generateRecordsForJob,
@@ -21,6 +23,8 @@ import { SEED_DISCOVERY_RECORDS } from '@app/pages/dashboard/discovery/data/disc
 @Injectable({ providedIn: 'root' })
 export class DiscoveryStore {
   // State
+  private readonly auditLog = inject(AuditLogService);
+  private readonly authService = inject(AuthService);
   private readonly _records = signal<DiscoveryRecord[]>(
     SEED_DISCOVERY_RECORDS.map((record) => ({
       ...record,
@@ -90,6 +94,13 @@ export class DiscoveryStore {
     this._records.update((list) =>
       list.map((record) => (record.id === recordId ? { ...record, triageStatus: status } : record)),
     );
+    this.auditLog.log({
+      eventType: 'Tag',
+      title: 'Triage Updated',
+      description: `Set triage status for ${recordId} to ${status}.`,
+      actor: this.authService.userEmail() ?? 'demo@chainetl.local',
+      metadata: recordId,
+    });
   }
 
   saveTriageNote(recordId: string, note: string): void {

@@ -1,0 +1,91 @@
+<app-card
+  title="Extraction History"
+  subTitle="Previously generated load files available for client-side re-download.">
+  @if (jobs().length === 0) {
+    <div hlmEmpty class="py-10">
+      <div hlmEmptyHeader>
+        <div hlmEmptyMedia variant="icon">
+          <ng-icon name="lucideInbox" />
+        </div>
+        <h3 hlmEmptyTitle>No extractions yet</h3>
+        <p hlmEmptyDescription>
+          Complete the wizard above to generate your first .dat or RSMF package.
+        </p>
+      </div>
+    </div>
+  } @else {
+    <div hlmTableContainer>
+      <table hlmTable>
+        <thead hlmTHead>
+          <tr hlmTr>
+            <th hlmTh>ID</th>
+            <th hlmTh>Subset Name</th>
+            <th hlmTh>Formats</th>
+            <th hlmTh>Items</th>
+            <th hlmTh>Status</th>
+            <th hlmTh>Created</th>
+            <th hlmTh class="text-end">Action</th>
+          </tr>
+        </thead>
+
+        <tbody hlmTBody>
+          @for (job of jobs(); track job.id) {
+            <tr hlmTr>
+              <td hlmTd class="text-foreground font-mono text-xs font-medium">
+                {{ job.id }}
+              </td>
+
+              <td hlmTd>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-foreground text-xs font-medium">{{ job.subsetName }}</span>
+                  <span class="text-muted-foreground text-[11px]">{{ job.matterRef }}</span>
+                </div>
+              </td>
+
+              <td hlmTd>
+                <div class="flex flex-wrap gap-1">
+                  @for (format of job.formats; track format) {
+                    <span hlmBadge variant="secondary">{{ formatLabel(format) }}</span>
+                  }
+                </div>
+              </td>
+
+              <td hlmTd class="text-foreground text-xs tabular-nums">
+                {{ job.discoveryCount + job.constructionCount }}
+                <span class="text-muted-foreground">
+                  ({{ job.discoveryCount }}D · {{ job.constructionCount }}C)
+                </span>
+              </td>
+
+              <td hlmTd>
+                <span
+                  hlmBadge
+                  [variant]="job.status === 'FAILED' ? 'destructive' : 'outline'"
+                  [class]="statusBadgeClass(job.status)">
+                  {{ job.status }}
+                </span>
+              </td>
+
+              <td hlmTd class="text-muted-foreground text-xs tabular-nums">
+                {{ relativeTime(job.createdAt) }}
+              </td>
+
+              <td hlmTd class="text-end">
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="xs"
+                  type="button"
+                  class="cursor-pointer"
+                  (click)="redownloadRequested.emit(job)">
+                  <ng-icon name="lucideDownload" />
+                  Re-download
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card>

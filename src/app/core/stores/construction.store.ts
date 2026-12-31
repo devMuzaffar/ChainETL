@@ -6,8 +6,11 @@
    simulation, integrity re-verification, and export selection tracking.
 */
 
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '@app/core/auth/auth.service';
 import { ConstructionRecord } from '@app/core/models/construction.models';
+import { AuditLogService } from '@app/core/stores/audit-log.service';
 import { computePayloadSha256 } from '@app/core/utils/construction.utils';
 import { SEED_CONSTRUCTION_RECORDS } from '@app/pages/dashboard/construction/data/construction.data';
 
@@ -53,6 +56,9 @@ function buildTamperedPayload(payload: Record<string, unknown>): Record<string, 
 @Injectable({ providedIn: 'root' })
 export class ConstructionStore {
   // State
+  private readonly router = inject(Router);
+  private readonly auditLog = inject(AuditLogService);
+  private readonly authService = inject(AuthService);
   private readonly originalPayloads = new Map<string, Record<string, unknown>>();
   private readonly _records = signal<ConstructionRecord[]>(
     SEED_CONSTRUCTION_RECORDS.map((record) => {
@@ -90,13 +96,23 @@ export class ConstructionStore {
   }
 
   toggleExport(recordId: string): void {
+    let nextValue = false;
     this._records.update((list) =>
-      list.map((record) =>
-        record.id === recordId
-          ? { ...record, selectedForExport: !record.selectedForExport }
-          : record,
-      ),
+      list.map((record) => {
+        if (record.id !== recordId) return record;
+        nextValue = !record.selectedForExport;
+        return { ...record, selectedForExport: nextValue };
+      }),
     );
+    this.auditLog.log({
+      eventType: 'Tag',
+      title: 'Export Toggled',
+      description: nextValue
+        ? `Marked ${recordId} File-Triplet for Extraction Wizard staging.`
+        : `Removed ${recordId} File-Triplet from Extraction Wizard staging.`,
+      actor: this.authService.userEmail() ?? 'demo@chainetl.local',
+      metadata: recordId,
+    });
   }
 
   async verifyIntegrity(recordId: string): Promise<void> {
@@ -121,6 +137,16 @@ export class ConstructionStore {
           : record,
       ),
     );
+
+    this.auditLog.log({
+      eventType: 'Verify',
+      title: isMatch ? 'SHA-256 Verified' : 'Tamper Detected',
+      description: isMatch
+        ? `Live SHA-256 matched baseline digest for ${recordId}.`
+        : `Live SHA-256 mismatched baseline digest for ${recordId} (simulated tamper active).`,
+      actor: this.authService.userEmail() ?? 'demo@chainetl.local',
+      metadata: recordId,
+    });
   }
 
   async toggleSimulateTamper(recordId: string): Promise<void> {
@@ -153,12 +179,9 @@ export class ConstructionStore {
   }
 
   proceedToExport(): void {
-    const count = this.exportCount();
-    if (count === 0) return;
-    const label = count === 1 ? 'File-Triplet record' : 'File-Triplet records';
-    this._exportNotice.set(
-      `Prepared ${count} ${label} for the Extraction Wizard. The /export route is not wired yet.`,
-    );
+    if (this.exportCount() === 0) return;
+    this._exportNotice.set(null);
+    void this.router.navigate(['/export']);
   }
 
   clearExportNotice(): void {

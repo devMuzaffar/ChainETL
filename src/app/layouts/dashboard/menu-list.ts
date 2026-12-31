@@ -46,6 +46,18 @@ export const NAV_GROUPS: NavGroup[] = [
         route: '/construction',
         // permission: 'authenticated',
       },
+      {
+        icon: 'lucidePackage',
+        label: 'Export',
+        route: '/export',
+        // permission: 'authenticated',
+      },
+      {
+        icon: 'lucideClipboardList',
+        label: 'Audit Log',
+        route: '/audit',
+        // permission: 'authenticated',
+      },
     ],
   },
 ];
